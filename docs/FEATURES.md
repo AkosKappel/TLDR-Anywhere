@@ -1,0 +1,39 @@
+# Features
+
+What the extension does today. A feature appears under **Shipped** only once it works in a built extension; requirement IDs (F01 to F16) come from [SPEC.md](SPEC.md) section 3.
+
+## Status
+
+| ID  | Feature                                        | Milestone | Status  |
+| --- | ---------------------------------------------- | --------- | ------- |
+| F01 | Summarize highlighted text                     | M1        | Planned |
+| F02 | Floating TL;DR button near selection           | M1        | Planned |
+| F03 | Keyboard shortcut                              | M1        | Planned |
+| F04 | In-page summary popup                          | M1        | Planned |
+| F05 | Context menu Summarize                         | M2        | Planned |
+| F06 | Toolbar icon summarizes the current article    | M2        | Planned |
+| F07 | Full article extraction                        | M2        | Planned |
+| F08 | Short, Key points and Detailed modes           | M2        | Planned |
+| F09 | Copy, regenerate and dismiss                   | M1/M2     | Planned |
+| F10 | Loading, model setup, progress and errors      | M1/M2     | Planned |
+| F11 | Light/dark mode and preferences                | M2        | Planned |
+| F12 | Long-text chunking and hierarchical summaries  | M3        | Planned |
+| F13 | Local inference optimization and model caching | M3        | Planned |
+| F14 | Multilingual support where validated           | M3        | Planned |
+| F15 | Repeated-summary caching                       | M3        | Planned |
+| F16 | Model quality and performance evaluation       | All       | Planned |
+
+## Shipped
+
+None yet.
+
+<!--
+Entry template, newest last:
+
+### F01: Summarize highlighted text (2026-mm-dd, abc1234)
+
+- **Behavior:** what the user does and sees.
+- **Code:** main files.
+- **Limits:** pages, languages or inputs where it does not work.
+- **Verified by:** tests and manual or browser checks.
+-->

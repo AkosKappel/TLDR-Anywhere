@@ -1,22 +1,22 @@
 # TLDR Anywhere: Backlog
 
-Progress record, tracked in Git. Updated 2026-12-09.
+Work queue and progress per milestone. Updated 2026-12-09.
 
 **Status:** To do | In progress | Done | Blocked | Idea (not committed).
 **Priority:** P0 = MVP (M0/M1) | P1 = core (M2) | P2 = advanced (M3) | P3 = release (M4).
 
-`PROJECT_SPEC.md` is the source of truth for scope and decisions. This file tracks concrete work. Keep stable IDs, record decisions with an absolute date.
+[SPEC.md](SPEC.md) defines scope, [DECISIONS.md](DECISIONS.md) records decisions and [FEATURES.md](FEATURES.md) describes what has shipped. This file tracks concrete work: keep stable IDs, and when an item is done add the date and commit.
 
 ## Work queue
 
-Next: S-01 engine spike in the real extension context, then report findings to the owner before choosing the production engine (spec section 13).
+Next: S-01 engine spike in the real extension context, then report findings to the owner before choosing the production engine (SPEC.md section 6).
 
 ## M0: Feasibility and setup
 
 | ID   | Task                                                             | Priority | Status | Notes                                                                                                                                                                    |
 | ---- | ---------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | F-01 | Repository and WXT scaffold                                      | P0       | Done   | 2026-12-09. WXT, React, strict TypeScript 7, Tailwind, Oxlint, Prettier, Vitest, CI. pnpm instead of npm (workspace rule). Load unpacked in real Chrome not yet checked. |
-| F-02 | Project docs                                                     | P0       | Done   | 2026-12-09. README, AGENTS.md, this backlog (tracked in Git by owner request).                                                                                           |
+| F-02 | Project docs                                                     | P0       | Done   | 2026-12-09. README, AGENTS.md, `docs/` (spec, decisions, features, architecture, troubleshooting, backlog). All tracked in Git.                                          |
 | S-01 | Chrome Summarizer API spike                                      | P0       | To do  | Availability per context (extension page, offscreen, content script, worker), download lifecycle, languages, input limits, cancellation, latency, sample output.         |
 | S-02 | Transformers.js spike                                            | P0       | To do  | Candidate models, license, size, WebGPU/WASM, MV3 CSP and packaging, latency, memory.                                                                                    |
 | S-03 | Choose engine and inference context, update decision register    | P0       | To do  | Needs S-01/S-02 evidence. Ask the owner if neither is usable.                                                                                                            |

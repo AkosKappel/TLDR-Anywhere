@@ -2,9 +2,7 @@
 
 > Summarize anything, anywhere.
 
-**Document:** Master project specification and AI agent handoff
-**Version:** 0.1.2 | **Status:** M0 — scaffold in place, engine spike not started
-**Date:** 2026-12-09
+Product specification: vision, requirements, UX, architecture targets and milestones. Decisions are recorded in [DECISIONS.md](DECISIONS.md) and progress in [BACKLOG.md](BACKLOG.md); this file describes the target, not the current state.
 
 ## 1. Product vision
 
@@ -21,24 +19,9 @@ Primary use cases: long Reddit posts, news articles, blog posts, documentation, 
 - Build a small working vertical slice before adding complexity.
 - The tagline expresses the product vision, not a guarantee of support for every browser surface, language or document format.
 
-## 2. Decision register
+## 2. Decisions
 
-| ID  | Decision                                                                | Status                                                                         |
-| --- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| D01 | Name: TLDR Anywhere                                                     | Confirmed by owner                                                             |
-| D02 | Tagline: Summarize anything, anywhere.                                  | Confirmed by owner                                                             |
-| D03 | Browser extension with the feature set below                            | Confirmed by owner                                                             |
-| D04 | Portfolio project with real everyday utility                            | Confirmed goal                                                                 |
-| D05 | Free-first, local-first, no mandatory backend or account                | Proposed baseline from discussion                                              |
-| D06 | Chrome desktop first, Manifest V3, WXT, TypeScript, React, Tailwind CSS | Recommended stack; adopt provisionally                                         |
-| D07 | Chrome Summarizer API and Transformers.js as initial AI candidates      | Recommended; validate before committing                                        |
-| D08 | Alt+S default shortcut, configurable where supported                    | Proposed; check conflicts                                                      |
-| D09 | Short, Key points, Detailed summary modes                               | Included in accepted feature scope; exact lengths proposed below               |
-| D10 | Start with selected-text summarization; then expand                     | Recommended implementation order                                               |
-| D11 | pnpm (pinned via `packageManager`), Node 24                             | Adopted 2026-12-09; workspace standard for new projects, replaces npm proposal |
-| D12 | Oxlint (type-aware via tsgolint) instead of ESLint; TypeScript 7        | Adopted 2026-12-09 by owner request                                            |
-
-Confirmed decisions must not be changed without owner approval. Proposed defaults may be used to make progress, but document material changes and their rationale. No implementation or compatibility testing has yet been performed.
+The decision register (D01 onwards) lives in [DECISIONS.md](DECISIONS.md). Confirmed decisions must not be changed without owner approval. Proposed defaults may be used to make progress; record material changes and their rationale there.
 
 ## 3. Functional requirements
 
@@ -169,30 +152,7 @@ User action (selection / shortcut / menu / toolbar)
 
 Content script owns selection detection, extraction and isolated in-page UI. Background service worker handles extension events, commands, context menus and message routing. Do not rely on service-worker memory for long-running inference or durable state; select an extension-owned inference context after the spike, using a worker/offscreen document only if supported and justified. Use typed messages, request IDs and cancellation/stale-response handling.
 
-Suggested repository structure (adapt to WXT conventions):
-
-```text
-PROJECT_SPEC.md
-README.md
-wxt.config.ts
-entrypoints/
-  background.ts
-  content.tsx
-components/
-  SelectionButton.tsx
-  SummaryPopup.tsx
-lib/
-  ai/                 # engine contract, adapters, chunking
-  extraction/         # selection and Readability
-  messaging/          # typed request/response protocol
-  storage/            # preferences and optional cache
-  types.ts
-assets/
-tests/
-  unit/
-  fixtures/
-  integration/
-```
+The actual repository layout is documented in [ARCHITECTURE.md](ARCHITECTURE.md). Source lives under `src/` (WXT `srcDir`): `entrypoints/`, `components/`, and `lib/` with `ai/` (engine contract, adapters, chunking), `extraction/` (selection and Readability), `messaging/` (typed request/response protocol) and `storage/` (preferences and optional cache). Unit tests sit next to the code as `*.test.ts`; browser tests go in `e2e/`.
 
 For full-page extraction, run Readability on a cloned document; never mutate the original page. Test Reddit and dynamic pages separately; use targeted extraction only when generic extraction fails. Do not include unrelated comments by default. Selection remains the universal fallback on ordinary supported webpages.
 
@@ -255,20 +215,6 @@ Not in initial scope: user accounts, subscriptions, server infrastructure, cloud
 - Whether to publish publicly, pay store registration fees or ever support opt-in cloud inference.
 - Cache policy and measurable performance targets after benchmarking.
 
-## 13. Instructions for the AI coding agent
+## 13. Instructions for AI agents
 
-Read this file before making changes. Inspect the repository and existing implementation before scaffolding or overwriting anything. Treat confirmed decisions as requirements, proposed defaults as starting points and open decisions as validation tasks. Start with M0, then implement the smallest working M1 vertical slice. Do not build all milestones at once.
-
-Keep changes modular and typed. Use official documentation for current APIs and check actual runtime behavior. Add tests for changed logic, run available lint/typecheck/test/build commands, and report exact outcomes; never claim unrun tests passed. Keep dependencies minimal. Do not introduce paid services, a backend, broad permissions, telemetry or remote source-text processing without explicit approval.
-
-Maintain this specification as decisions evolve. Record material deviations, reasons, evidence and owner approval when required. Update README with verified setup commands and known limitations. Keep a short progress record in the repository with completed work, blockers and next steps. If an unresolved choice materially affects cost, privacy, scope or architecture, present alternatives and ask the owner rather than silently changing direction.
-
-**First task:** Inspect the repository, propose the M0 implementation plan, scaffold only if needed, and validate a real local summarization engine in the extension environment. Report findings before committing to the production engine.
-
-## 14. Change log
-
-| Version | Date       | Change                                                                                                                  |
-| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 0.1.0   | 2026-12-09 | Initial specification based on product discussion; technical defaults and open questions explicitly marked.             |
-| 0.1.1   | 2026-12-09 | Repository scaffolded (WXT, React, TypeScript, Tailwind, Vitest, CI). pnpm replaces npm (D11). Code lives under `src/`. |
-| 0.1.2   | 2026-12-09 | Oxlint replaces ESLint, TypeScript 7 (D12). BACKLOG.md is tracked in Git.                                               |
+Agent workflow rules live in [AGENTS.md](../AGENTS.md) at the repository root. In short: treat confirmed decisions as requirements, proposed defaults as starting points and open decisions as validation tasks; build the smallest working vertical slice per milestone; check current official documentation and real runtime behavior; never claim unrun tests or invented measurements; ask the owner before any choice that materially affects cost, privacy, scope or architecture.
