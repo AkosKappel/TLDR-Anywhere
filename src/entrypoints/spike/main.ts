@@ -2,31 +2,7 @@
 // exclude it from release builds once the engine is chosen (docs/BACKLOG.md S-05).
 import { env, pipeline, type ProgressInfo } from '@huggingface/transformers';
 import { fixtures } from './fixtures';
-
-// Minimal typing for Chrome's built-in Summarizer API, which TypeScript's DOM
-// library does not include yet.
-interface ChromeSummarizer {
-  summarize(text: string, options?: { signal?: AbortSignal }): Promise<string>;
-  inputQuota?: number;
-  destroy(): void;
-}
-interface ChromeSummarizerStatic {
-  availability(options?: object): Promise<string>;
-  create(options?: object): Promise<ChromeSummarizer>;
-}
-declare global {
-  var Summarizer: ChromeSummarizerStatic | undefined;
-}
-
-interface EngineRun {
-  engine: string;
-  environment: Record<string, unknown>;
-  availability?: string;
-  setupMs?: number;
-  downloadBytes?: number;
-  results: { fixture: string; ms: number; output: string }[];
-  error?: string;
-}
+import { runNative, timed, type EngineRun } from './native';
 
 const runs: EngineRun[] = [];
 Object.assign(window, { spikeRuns: runs });
@@ -59,12 +35,6 @@ function trackDownload() {
   };
 }
 
-async function timed<T>(fn: () => Promise<T>): Promise<[T, number]> {
-  const start = performance.now();
-  const value = await fn();
-  return [value, Math.round(performance.now() - start)];
-}
-
 async function record(engine: string, body: (run: EngineRun) => Promise<void>) {
   const run: EngineRun = { engine, environment: environment(), results: [] };
   log.textContent += `\n${engine}: running...`;
@@ -75,33 +45,6 @@ async function record(engine: string, body: (run: EngineRun) => Promise<void>) {
   }
   runs.push(run);
   log.textContent += `\n${JSON.stringify(run, null, 2)}`;
-}
-
-async function runNative(run: EngineRun) {
-  if (!globalThis.Summarizer) {
-    run.availability = 'not exposed';
-    return;
-  }
-  const options = {
-    type: 'tldr',
-    length: 'short',
-    format: 'plain-text',
-    expectedInputLanguages: ['en'],
-    outputLanguage: 'en',
-  };
-  run.availability = await globalThis.Summarizer.availability(options);
-  if (run.availability === 'unavailable') return;
-  const [summarizer, setupMs] = await timed(() =>
-    globalThis.Summarizer!.create(options),
-  );
-  run.setupMs = setupMs;
-  console.log(`setup ${setupMs} ms`);
-  for (const fixture of fixtures) {
-    const [output, ms] = await timed(() => summarizer.summarize(fixture.text));
-    console.log(`${fixture.id} ${ms} ms`);
-    run.results.push({ fixture: fixture.id, ms, output });
-  }
-  summarizer.destroy();
 }
 
 async function runDistilbart(run: EngineRun) {
@@ -161,7 +104,8 @@ async function runQwen(run: EngineRun) {
 }
 
 const engines: Record<string, (run: EngineRun) => Promise<void>> = {
-  native: runNative,
+  native: (run) => runNative(run),
+  'native-guarded': (run) => runNative(run, true),
   distilbart: runDistilbart,
   qwen: runQwen,
 };
