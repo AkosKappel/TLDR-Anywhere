@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: S-03 picks the engine from the S-01/S-02 evidence (owner approval), then S-05 and M1. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: S-05 removes the spike harness and Transformers.js, then M1. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -19,7 +19,7 @@ Next: S-03 picks the engine from the S-01/S-02 evidence (owner approval), then S
 | F-02 | Project docs                                                      | P0       | Done   | 2026-12-09. README, AGENTS.md, `docs/` (spec, decisions, features, architecture, troubleshooting, backlog). All tracked in Git.                                                                                                               |
 | S-01 | Chrome Summarizer API spike                                       | P0       | Done   | 2026-12-09. Chrome 158 on Core Ultra 9 285H, Arc 140T: works on extension pages and in content scripts, 1 to 11 s warm, about 27 s on the first call. Faithful on news and Reddit; follows the embedded instruction, with or without a guard. |
 | S-02 | Transformers.js spike                                             | P0       | Done   | 2026-12-09. distilbart-cnn-6-6 and Qwen2.5-0.5B on CPU WASM: too slow and not faithful enough as a default. WebGPU untested (no GPU).                                                                                                         |
-| S-03 | Choose engine and inference context, update decision register     | P0       | To do  | Needs S-01/S-02 evidence. Ask the owner if neither is usable.                                                                                                                                                                                 |
+| S-03 | Choose engine and inference context, update decision register     | P0       | Done   | 2026-12-09. Chrome Summarizer API only, in the content script; grounding check for embedded instructions (D07, D14 to D16).                                                                                                                   |
 | S-04 | Permissions strategy for selection UI (activeTab vs host access)  | P0       | To do  | Broad host access needs owner approval.                                                                                                                                                                                                       |
 | S-05 | Remove spike harness from release builds; drop duplicate ORT WASM | P0       | To do  | `spike.html`, `scripts/spike.ts` and Transformers.js are spike-only unless S-03 keeps a Transformers.js engine. Build is 54 MB because Vite emits a second ORT WASM copy.                                                                     |
 
@@ -33,6 +33,7 @@ Next: S-03 picks the engine from the S-01/S-02 evidence (owner approval), then S
 | M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | To do  | Check conflicts.                                 |
 | M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | To do  | Escape, focus, ARIA live status.                 |
 | M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | To do  | F09/F10 MVP part.                                |
+| M-07 | Grounding check and warning for embedded instructions      | P0       | To do  | D16. Fixture: embedded-instruction.              |
 
 ## M2: Core extension
 

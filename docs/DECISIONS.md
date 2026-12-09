@@ -14,14 +14,16 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D04 | Portfolio project with real everyday utility                            | Confirmed | 2026-12-09 |
 | D05 | Free-first, local-first, no mandatory backend or account                | Proposed  | 2026-12-09 |
 | D06 | Chrome desktop first, Manifest V3, WXT, TypeScript, React, Tailwind CSS | Adopted   | 2026-12-09 |
-| D07 | Chrome Summarizer API and Transformers.js as initial AI candidates      | Proposed  | 2026-12-09 |
+| D07 | Chrome Summarizer API (Gemini Nano) is the only engine                  | Confirmed | 2026-12-09 |
 | D08 | Alt+S default shortcut, configurable where supported                    | Proposed  | 2026-12-09 |
 | D09 | Short, Key points and Detailed summary modes                            | Confirmed | 2026-12-09 |
 | D10 | Start with selected-text summarization, then expand                     | Proposed  | 2026-12-09 |
 | D11 | pnpm (pinned via `packageManager`) and Node 24                          | Adopted   | 2026-12-09 |
 | D12 | Oxlint with type-aware rules instead of ESLint; TypeScript 7            | Adopted   | 2026-12-09 |
 | D13 | Documentation in `docs/` with one file per concern, all tracked in Git  | Adopted   | 2026-12-09 |
-| D14 | Transformers.js on CPU (WASM) is not the default engine                 | Proposed  | 2026-12-09 |
+| D14 | Transformers.js on CPU (WASM) is not the default engine                 | Confirmed | 2026-12-09 |
+| D15 | Inference runs in the content script                                    | Confirmed | 2026-12-09 |
+| D16 | Grounding check warns when a summary may follow embedded instructions   | Confirmed | 2026-12-09 |
 
 ## Log
 
@@ -44,3 +46,12 @@ Owner request. The project is developed with AI agents, so its history and reaso
 ### 2026-12-09: D14, Transformers.js on CPU is not the default engine
 
 Evidence: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md). On CPU WASM, distilbart-cnn-6-6 took 15 to 23 seconds and about 2.8 GB per short summary and invented facts in one of three fixtures; Qwen2.5-0.5B-Instruct took minutes, about 6 GB, and obeyed an injected instruction. Proposed until the owner confirms, together with the engine choice in S-03. A WebGPU variant remains untested.
+
+### 2026-12-09: D07, D14 to D16, engine and inference context (S-03)
+
+Evidence: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md). Owner approved.
+
+- **D07:** the Chrome Summarizer API is the only engine. In desktop Chrome 158 on supported hardware it summarized the news and Reddit fixtures in 1 to 11 seconds warm (about 27 seconds on the first call after load) without inventing facts, and it ships no model with the extension. Devices or browsers without it get an actionable "not supported on this device" state, not a weaker fallback. This replaces the earlier two-candidate D07.
+- **D14:** confirmed. Transformers.js and its build settings are removed (S-05). Alternatives considered: keeping it for a WebGPU experiment. Rejected for now because a machine with a capable GPU usually meets the Summarizer API requirements too.
+- **D15:** the content script calls the Summarizer API directly. The spike showed it works in the isolated world, which avoids an offscreen document and keeps selected text inside the tab. Alternatives: an offscreen document or extension page, kept as the fallback if a site blocks the API (for example through Permissions-Policy).
+- **D16:** Gemini Nano obeyed an instruction embedded in the source in four of four runs, even when told the text is untrusted. A cheap local check compares the summary with the source and, when they share too little, shows a warning that the text may contain instructions aimed at AI. Alternative: accept it as a known limitation for the MVP. Rejected because a summary that silently replaces the content breaks the faithfulness principle.

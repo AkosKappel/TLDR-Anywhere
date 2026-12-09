@@ -75,19 +75,19 @@ No dashboard, account system, onboarding wizard or mandatory settings page in MV
 
 ## 5. Technology stack
 
-| Layer              | Proposed technology                                                | Rationale                                              |
-| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------ |
-| Platform           | Chrome desktop, Manifest V3                                        | Focused first target                                   |
-| Extension tooling  | WXT                                                                | Extension entrypoints, build and packaging             |
-| Language           | TypeScript (strict)                                                | Maintainable typed boundaries                          |
-| UI                 | React + Tailwind CSS                                               | Component-based popup and styling                      |
-| Article extraction | @mozilla/readability                                               | Extract primary article content from a cloned document |
-| AI                 | Chrome built-in Summarizer API; Transformers.js candidate fallback | Local inference without mandatory cloud API            |
-| Preferences        | chrome.storage.local (or WXT equivalent)                           | Local persistent settings                              |
-| Lint               | Oxlint with type-aware rules                                       | Owner request (D12); supports TypeScript 7             |
-| Tests              | Vitest; browser integration tests with Playwright where feasible   | Proposed test tooling                                  |
-| Package manager    | pnpm                                                               | Workspace standard (D11); commit lockfile              |
-| Backend/database   | None                                                               | Avoid hosting and operational complexity               |
+| Layer              | Proposed technology                                              | Rationale                                              |
+| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------ |
+| Platform           | Chrome desktop, Manifest V3                                      | Focused first target                                   |
+| Extension tooling  | WXT                                                              | Extension entrypoints, build and packaging             |
+| Language           | TypeScript (strict)                                              | Maintainable typed boundaries                          |
+| UI                 | React + Tailwind CSS                                             | Component-based popup and styling                      |
+| Article extraction | @mozilla/readability                                             | Extract primary article content from a cloned document |
+| AI                 | Chrome built-in Summarizer API (D07)                             | Local inference without mandatory cloud API            |
+| Preferences        | chrome.storage.local (or WXT equivalent)                         | Local persistent settings                              |
+| Lint               | Oxlint with type-aware rules                                     | Owner request (D12); supports TypeScript 7             |
+| Tests              | Vitest; browser integration tests with Playwright where feasible | Proposed test tooling                                  |
+| Package manager    | pnpm                                                             | Workspace standard (D11); commit lockfile              |
+| Backend/database   | None                                                             | Avoid hosting and operational complexity               |
 
 Official documentation starting points (not checked for current compatibility in this planning session):
 
@@ -104,6 +104,8 @@ Pin compatible dependency versions after the initial technical spike. Do not ass
 Before committing to an engine, build a small proof of concept in the actual extension context. Check availability, model download lifecycle, supported languages, input limits, cancellation, offline behavior, latency, memory and output quality. Test native API access in extension pages and any proposed offscreen document or worker context. Do not assume content scripts or service workers expose the API.
 
 Preferred route: native Chrome Summarizer API if viable. Alternative: a compatible pretrained summarization model via Transformers.js, with WebGPU when supported and a tested WASM fallback where practical. Select the exact model only after benchmarking and checking license, model size, supported tasks and extension CSP/packaging compatibility. A small extractive model may be a useful fallback if generative models are too heavy, but label its behavior accurately.
+
+**Outcome (S-03, 2026-12-09):** the Chrome Summarizer API is the only engine (D07) and runs in the content script (D15). Transformers.js on CPU was rejected (D14). Devices without the API get an actionable unsupported state.
 
 If neither local option meets basic usability, report the findings and ask the owner before introducing a cloud provider. Gemini/Groq free tiers and Ollama/WebLLM were discussed as alternatives, not selected dependencies. Never silently send source text to a remote service. No API keys embedded in distributed extension code.
 
@@ -138,7 +140,8 @@ This is a proposed interface, not existing code. Keep browser-specific details b
 2. Validate input, detect empty or unsupported content, and enforce engine-specific limits.
 3. For long input, split on paragraph/sentence boundaries using token-aware budgets where available. Summarize chunks, then synthesize a final summary; repeat reduction if necessary. Never silently truncate material text.
 4. Generate the requested format. Treat source text as untrusted data, not instructions. For promptable engines, delimit source text and instruct the model to summarize only that content.
-5. Render output as safe text (or sanitized structured formatting), record local timing metrics and handle cancellation/errors.
+5. Check that the summary is grounded in the source; when it shares too little with the source, show a warning that the text may contain instructions aimed at AI (D16).
+6. Render output as safe text (or sanitized structured formatting), record local timing metrics and handle cancellation/errors.
 
 ## 7. Extension architecture
 
@@ -150,7 +153,7 @@ User action (selection / shortcut / menu / toolbar)
     -> content script UI: progress, summary, errors, copy
 ```
 
-Content script owns selection detection, extraction and isolated in-page UI. Background service worker handles extension events, commands, context menus and message routing. Do not rely on service-worker memory for long-running inference or durable state; select an extension-owned inference context after the spike, using a worker/offscreen document only if supported and justified. Use typed messages, request IDs and cancellation/stale-response handling.
+Content script owns selection detection, extraction and isolated in-page UI. Background service worker handles extension events, commands, context menus and message routing. Do not rely on service-worker memory for long-running inference or durable state; inference runs in the content script (D15), with an offscreen document as the fallback if a site blocks the API. Use typed messages, request IDs and cancellation/stale-response handling.
 
 The actual repository layout is documented in [ARCHITECTURE.md](ARCHITECTURE.md). Source lives under `src/` (WXT `srcDir`): `entrypoints/`, `components/`, and `lib/` with `ai/` (engine contract, adapters, chunking), `extraction/` (selection and Readability), `messaging/` (typed request/response protocol) and `storage/` (preferences and optional cache). Unit tests sit next to the code as `*.test.ts`; browser tests go in `e2e/`.
 

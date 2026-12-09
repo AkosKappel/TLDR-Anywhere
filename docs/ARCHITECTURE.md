@@ -29,11 +29,11 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 - Cross-origin isolation (COOP `same-origin`, COEP `require-corp`) so WASM inference can use threads.
 - `ort/`: ONNX Runtime's loader and WASM, copied by a hook in `wxt.config.ts` because MV3 forbids loading them from a CDN.
 
-The CSP, isolation and `ort/` files exist for the Transformers.js spike. Remove them if S-03 picks the Chrome Summarizer API alone.
+The CSP, isolation and `ort/` files exist for the Transformers.js spike and are removed in S-05 (D14).
 
 ## AI engine
 
-Not chosen yet (backlog S-03). Every engine goes behind the `Summarizer` contract in `src/lib/ai/types.ts`, so the UI never depends on a browser-specific API. Spike results: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md). The Chrome Summarizer API only exists in window contexts, so inference cannot run in the service worker. It does work in a content script's isolated world (S-01).
+Chrome Summarizer API (Gemini Nano), called from the content script (D07, D15). Every engine goes behind the `Summarizer` contract in `src/lib/ai/types.ts`, so the UI never depends on a browser-specific API. Spike results: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md). The Chrome Summarizer API only exists in window contexts, so inference cannot run in the service worker. It does work in a content script's isolated world (S-01). Gemini Nano follows instructions embedded in the source, so a grounding check flags suspicious summaries (D16).
 
 ## Tooling
 
