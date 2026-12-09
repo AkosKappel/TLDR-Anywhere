@@ -3,7 +3,7 @@
 > Summarize anything, anywhere.
 
 **Document:** Master project specification and AI agent handoff
-**Version:** 0.1.1 | **Status:** M0 — scaffold in place, engine spike not started
+**Version:** 0.1.2 | **Status:** M0 — scaffold in place, engine spike not started
 **Date:** 2026-12-09
 
 ## 1. Product vision
@@ -36,6 +36,7 @@ Primary use cases: long Reddit posts, news articles, blog posts, documentation, 
 | D09 | Short, Key points, Detailed summary modes                               | Included in accepted feature scope; exact lengths proposed below               |
 | D10 | Start with selected-text summarization; then expand                     | Recommended implementation order                                               |
 | D11 | pnpm (pinned via `packageManager`), Node 24                             | Adopted 2026-12-09; workspace standard for new projects, replaces npm proposal |
+| D12 | Oxlint (type-aware via tsgolint) instead of ESLint; TypeScript 7        | Adopted 2026-12-09 by owner request                                            |
 
 Confirmed decisions must not be changed without owner approval. Proposed defaults may be used to make progress, but document material changes and their rationale. No implementation or compatibility testing has yet been performed.
 
@@ -100,6 +101,7 @@ No dashboard, account system, onboarding wizard or mandatory settings page in MV
 | Article extraction | @mozilla/readability                                               | Extract primary article content from a cloned document |
 | AI                 | Chrome built-in Summarizer API; Transformers.js candidate fallback | Local inference without mandatory cloud API            |
 | Preferences        | chrome.storage.local (or WXT equivalent)                           | Local persistent settings                              |
+| Lint               | Oxlint with type-aware rules                                       | Owner request (D12); supports TypeScript 7             |
 | Tests              | Vitest; browser integration tests with Playwright where feasible   | Proposed test tooling                                  |
 | Package manager    | pnpm                                                               | Workspace standard (D11); commit lockfile              |
 | Backend/database   | None                                                               | Avoid hosting and operational complexity               |
@@ -269,3 +271,4 @@ Maintain this specification as decisions evolve. Record material deviations, rea
 | ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
 | 0.1.0   | 2026-12-09 | Initial specification based on product discussion; technical defaults and open questions explicitly marked.             |
 | 0.1.1   | 2026-12-09 | Repository scaffolded (WXT, React, TypeScript, Tailwind, Vitest, CI). pnpm replaces npm (D11). Code lives under `src/`. |
+| 0.1.2   | 2026-12-09 | Oxlint replaces ESLint, TypeScript 7 (D12). BACKLOG.md is tracked in Git.                                               |

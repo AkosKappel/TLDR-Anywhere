@@ -1,0 +1,63 @@
+# TLDR Anywhere: Backlog
+
+Progress record, tracked in Git. Updated 2026-12-09.
+
+**Status:** To do | In progress | Done | Blocked | Idea (not committed).
+**Priority:** P0 = MVP (M0/M1) | P1 = core (M2) | P2 = advanced (M3) | P3 = release (M4).
+
+`PROJECT_SPEC.md` is the source of truth for scope and decisions. This file tracks concrete work. Keep stable IDs, record decisions with an absolute date.
+
+## Work queue
+
+Next: S-01 engine spike in the real extension context, then report findings to the owner before choosing the production engine (spec section 13).
+
+## M0: Feasibility and setup
+
+| ID   | Task                                                             | Priority | Status | Notes                                                                                                                                                                    |
+| ---- | ---------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F-01 | Repository and WXT scaffold                                      | P0       | Done   | 2026-12-09. WXT, React, strict TypeScript 7, Tailwind, Oxlint, Prettier, Vitest, CI. pnpm instead of npm (workspace rule). Load unpacked in real Chrome not yet checked. |
+| F-02 | Project docs                                                     | P0       | Done   | 2026-12-09. README, AGENTS.md, this backlog (tracked in Git by owner request).                                                                                           |
+| S-01 | Chrome Summarizer API spike                                      | P0       | To do  | Availability per context (extension page, offscreen, content script, worker), download lifecycle, languages, input limits, cancellation, latency, sample output.         |
+| S-02 | Transformers.js spike                                            | P0       | To do  | Candidate models, license, size, WebGPU/WASM, MV3 CSP and packaging, latency, memory.                                                                                    |
+| S-03 | Choose engine and inference context, update decision register    | P0       | To do  | Needs S-01/S-02 evidence. Ask the owner if neither is usable.                                                                                                            |
+| S-04 | Permissions strategy for selection UI (activeTab vs host access) | P0       | To do  | Broad host access needs owner approval.                                                                                                                                  |
+
+## M1: Selected-text MVP
+
+| ID   | Task                                                       | Priority | Status | Notes                                            |
+| ---- | ---------------------------------------------------------- | -------- | ------ | ------------------------------------------------ |
+| M-01 | Engine adapter for the chosen engine                       | P0       | To do  | Behind `Summarizer` contract; fake for UI tests. |
+| M-02 | Typed messaging with request IDs and stale-result handling | P0       | To do  |                                                  |
+| M-03 | Floating TL;DR button near selection (F02)                 | P0       | To do  | Capture text before click collapses selection.   |
+| M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | To do  | Check conflicts.                                 |
+| M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | To do  | Escape, focus, ARIA live status.                 |
+| M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | To do  | F09/F10 MVP part.                                |
+
+## M2: Core extension
+
+| ID   | Task                                                | Priority | Status | Notes                            |
+| ---- | --------------------------------------------------- | -------- | ------ | -------------------------------- |
+| C-01 | Context menu Summarize (F05)                        | P1       | To do  |                                  |
+| C-02 | Toolbar: full-page Readability extraction (F06/F07) | P1       | To do  | Cloned document; Reddit fixture. |
+| C-03 | Short, Key points, Detailed modes (F08)             | P1       | To do  |                                  |
+| C-04 | Copy and regenerate (F09)                           | P1       | To do  |                                  |
+| C-05 | Theme and local preferences (F11)                   | P1       | To do  |                                  |
+
+## M3: Advanced AI and polish
+
+| ID   | Task                                                 | Priority | Status | Notes                   |
+| ---- | ---------------------------------------------------- | -------- | ------ | ----------------------- |
+| A-01 | Chunking and hierarchical summarization (F12)        | P2       | To do  | No silent truncation.   |
+| A-02 | Model caching and optimization (F13)                 | P2       | To do  |                         |
+| A-03 | Multilingual support where validated (F14)           | P2       | To do  |                         |
+| A-04 | Opt-in bounded summary cache (F15)                   | P2       | To do  | Clearable, no raw text. |
+| A-05 | Evaluation set of 20 to 30 examples and report (F16) | P2       | To do  | Real measurements only. |
+
+## M4: Portfolio and release
+
+| ID   | Task                                                      | Priority | Status | Notes                    |
+| ---- | --------------------------------------------------------- | -------- | ------ | ------------------------ |
+| R-01 | README with architecture diagram, screenshots, demo video | P3       | To do  |                          |
+| R-02 | Icon and branding                                         | P3       | To do  | Open decision.           |
+| R-03 | Privacy policy and license                                | P3       | To do  | License is open.         |
+| R-04 | Chrome Web Store package and listing                      | P3       | To do  | Owner approval for fees. |

@@ -6,19 +6,19 @@ Local-first Chrome extension that summarizes selected text and articles in place
 
 pnpm only (`pnpm-lock.yaml`), Node 24.
 
-| Command       | Does                                          |
-| ------------- | --------------------------------------------- |
-| `pnpm dev`    | WXT dev browser with the extension loaded     |
-| `pnpm check`  | TypeScript, ESLint, Prettier check and Vitest |
-| `pnpm format` | Prettier write                                |
-| `pnpm build`  | Production extension in `.output/chrome-mv3`  |
+| Command       | Does                                                       |
+| ------------- | ---------------------------------------------------------- |
+| `pnpm dev`    | WXT dev browser with the extension loaded                  |
+| `pnpm check`  | TypeScript, Oxlint (type-aware), Prettier check and Vitest |
+| `pnpm format` | Prettier write                                             |
+| `pnpm build`  | Production extension in `.output/chrome-mv3`               |
 
 Run `pnpm check` after your last edit, right before each commit. This machine is also the live home server: run Vitest with `--maxWorkers=3` and keep Playwright at one worker.
 
 ## Docs
 
 - `PROJECT_SPEC.md`: the product specification and decision register. Read it before changing anything. Confirmed decisions need owner approval to change; record material deviations in the decision register and change log.
-- `BACKLOG.md`: local and gitignored. Progress record per milestone. Mark items done with the date and commit, keep stable IDs.
+- `BACKLOG.md`: committed progress record per milestone (unlike other workspace projects, it is tracked). Mark items done with the date and commit, keep stable IDs.
 
 ## Conventions
 
