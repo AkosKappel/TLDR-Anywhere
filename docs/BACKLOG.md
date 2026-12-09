@@ -9,18 +9,19 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: S-01 engine spike in the real extension context, then report findings to the owner before choosing the production engine (SPEC.md section 6).
+Next: the owner runs the spike page in desktop Chrome on supported hardware (S-01), then S-03 picks the engine. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
-| ID   | Task                                                             | Priority | Status | Notes                                                                                                                                                                    |
-| ---- | ---------------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F-01 | Repository and WXT scaffold                                      | P0       | Done   | 2026-12-09. WXT, React, strict TypeScript 7, Tailwind, Oxlint, Prettier, Vitest, CI. pnpm instead of npm (workspace rule). Load unpacked in real Chrome not yet checked. |
-| F-02 | Project docs                                                     | P0       | Done   | 2026-12-09. README, AGENTS.md, `docs/` (spec, decisions, features, architecture, troubleshooting, backlog). All tracked in Git.                                          |
-| S-01 | Chrome Summarizer API spike                                      | P0       | To do  | Availability per context (extension page, offscreen, content script, worker), download lifecycle, languages, input limits, cancellation, latency, sample output.         |
-| S-02 | Transformers.js spike                                            | P0       | To do  | Candidate models, license, size, WebGPU/WASM, MV3 CSP and packaging, latency, memory.                                                                                    |
-| S-03 | Choose engine and inference context, update decision register    | P0       | To do  | Needs S-01/S-02 evidence. Ask the owner if neither is usable.                                                                                                            |
-| S-04 | Permissions strategy for selection UI (activeTab vs host access) | P0       | To do  | Broad host access needs owner approval.                                                                                                                                  |
+| ID   | Task                                                              | Priority | Status  | Notes                                                                                                                                                                                                                      |
+| ---- | ----------------------------------------------------------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-01 | Repository and WXT scaffold                                       | P0       | Done    | 2026-12-09. WXT, React, strict TypeScript 7, Tailwind, Oxlint, Prettier, Vitest, CI. pnpm instead of npm (workspace rule). Load unpacked in real Chrome not yet checked.                                                   |
+| F-02 | Project docs                                                      | P0       | Done    | 2026-12-09. README, AGENTS.md, `docs/` (spec, decisions, features, architecture, troubleshooting, backlog). All tracked in Git.                                                                                            |
+| S-01 | Chrome Summarizer API spike                                       | P0       | Blocked | 2026-12-09. Exposed on extension pages in Chromium 159 but `unavailable` on the test machine (below hardware requirements). Needs an owner run in desktop Chrome on supported hardware. Content script context not tested. |
+| S-02 | Transformers.js spike                                             | P0       | Done    | 2026-12-09. distilbart-cnn-6-6 and Qwen2.5-0.5B on CPU WASM: too slow and not faithful enough as a default. WebGPU untested (no GPU).                                                                                      |
+| S-03 | Choose engine and inference context, update decision register     | P0       | To do   | Needs S-01/S-02 evidence. Ask the owner if neither is usable.                                                                                                                                                              |
+| S-04 | Permissions strategy for selection UI (activeTab vs host access)  | P0       | To do   | Broad host access needs owner approval.                                                                                                                                                                                    |
+| S-05 | Remove spike harness from release builds; drop duplicate ORT WASM | P0       | To do   | `spike.html`, `scripts/spike.ts` and Transformers.js are spike-only unless S-03 keeps a Transformers.js engine. Build is 54 MB because Vite emits a second ORT WASM copy.                                                  |
 
 ## M1: Selected-text MVP
 

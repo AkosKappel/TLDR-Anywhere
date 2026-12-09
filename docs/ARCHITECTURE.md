@@ -8,10 +8,12 @@ How the extension is built today. The target design is in [SPEC.md](SPEC.md) sec
 src/
   entrypoints/
     background.ts        service worker (empty until commands and menus land)
+    spike/               M0 engine spike page (spike.html) and fixtures; not for release
   lib/
     ai/types.ts          Summarizer contract every engine adapter implements
     extraction/          text normalization (selection and Readability later)
   styles.css             Tailwind entry
+scripts/spike.ts         runs the spike page in Playwright's Chromium (`pnpm spike`)
 docs/                    specification, decisions, features, research
 ```
 
@@ -22,10 +24,15 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 - Manifest V3, Chrome desktop.
 - Permissions: none.
 - Host permissions: none.
+- Extension page CSP: `script-src 'self' 'wasm-unsafe-eval'` so ONNX Runtime can compile WASM.
+- Cross-origin isolation (COOP `same-origin`, COEP `require-corp`) so WASM inference can use threads.
+- `ort/`: ONNX Runtime's loader and WASM, copied by a hook in `wxt.config.ts` because MV3 forbids loading them from a CDN.
+
+The CSP, isolation and `ort/` files exist for the Transformers.js spike. Remove them if S-03 picks the Chrome Summarizer API alone.
 
 ## AI engine
 
-Not chosen yet. Every engine goes behind the `Summarizer` contract in `src/lib/ai/types.ts`, so the UI never depends on a browser-specific API. The M0 spike compares the Chrome Summarizer API and Transformers.js; its results go in `docs/research/`.
+Not chosen yet (backlog S-03). Every engine goes behind the `Summarizer` contract in `src/lib/ai/types.ts`, so the UI never depends on a browser-specific API. Spike results: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md). The Chrome Summarizer API only exists in window contexts, so inference cannot run in the service worker.
 
 ## Tooling
 

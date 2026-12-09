@@ -13,17 +13,20 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "spike": "node scripts/spike.ts"
   },
   "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=24"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",

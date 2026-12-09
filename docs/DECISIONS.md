@@ -21,6 +21,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D11 | pnpm (pinned via `packageManager`) and Node 24                          | Adopted   | 2026-12-09 |
 | D12 | Oxlint with type-aware rules instead of ESLint; TypeScript 7            | Adopted   | 2026-12-09 |
 | D13 | Documentation in `docs/` with one file per concern, all tracked in Git  | Adopted   | 2026-12-09 |
+| D14 | Transformers.js on CPU (WASM) is not the default engine                 | Proposed  | 2026-12-09 |
 
 ## Log
 
@@ -39,3 +40,7 @@ Owner request. Oxlint replaces ESLint, typescript-eslint and the React hooks plu
 ### 2026-12-09: D13, documentation layout
 
 Owner request. The project is developed with AI agents, so its history and reasoning must live in the repository rather than in chat sessions or one machine. Root keeps only README.md (humans) and AGENTS.md (agents, with CLAUDE.md pointing to it). Everything else is in `docs/`, one concern per file: SPEC (target), DECISIONS (why), FEATURES (what ships), ARCHITECTURE (how it is built now), TROUBLESHOOTING (known problems and fixes), BACKLOG (work queue) and `research/` (dated investigation reports). The backlog is tracked in Git, unlike the owner's other projects. The specification's own version table was dropped: Git history and this log replace it.
+
+### 2026-12-09: D14, Transformers.js on CPU is not the default engine
+
+Evidence: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md). On CPU WASM, distilbart-cnn-6-6 took 15 to 23 seconds and about 2.8 GB per short summary and invented facts in one of three fixtures; Qwen2.5-0.5B-Instruct took minutes, about 6 GB, and obeyed an injected instruction. Proposed until the owner confirms, together with the engine choice in S-03. A WebGPU variant remains untested.

@@ -36,6 +36,7 @@ To load a build manually, open `chrome://extensions`, enable Developer mode and 
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md)       | Code layout, manifest, AI engine and tooling    |
 | [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Known problems and fixes                        |
 | [BACKLOG.md](docs/BACKLOG.md)                 | Work queue and progress per milestone           |
+| [research/](docs/research/)                   | Engine spikes, benchmarks and evaluations       |
 | [AGENTS.md](AGENTS.md)                        | Instructions for AI coding agents               |
 
 ## Privacy
