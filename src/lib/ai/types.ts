@@ -1,5 +1,5 @@
-// Engine contract from docs/SPEC.md section 6. Adapters (Chrome Summarizer API,
-// Transformers.js) implement it once the M0 spike picks an engine.
+// Engine contract from docs/SPEC.md section 6. The Chrome Summarizer API adapter
+// implements it (D07); UI tests use a fake.
 export type SummaryMode = 'short' | 'key-points' | 'detailed';
 
 export interface SummaryRequest {

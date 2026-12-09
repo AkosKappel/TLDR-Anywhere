@@ -4,14 +4,14 @@
 
 A lightweight Chrome extension that summarizes selected text and articles in place, using on-device AI. No account, no API key, and source text stays on your device.
 
-**Status:** early development. The extension scaffold builds; no summarization feature works yet. The local AI engine is being evaluated (milestone M0). See [docs/BACKLOG.md](docs/BACKLOG.md) for progress.
+**Status:** early development. The extension scaffold builds; no summarization feature works yet. The engine is chosen: the Chrome Summarizer API (milestone M0); the selected-text MVP (M1) is next. See [docs/BACKLOG.md](docs/BACKLOG.md) for progress.
 
 ## Planned features
 
 - Summarize highlighted text from a floating TL;DR button, a keyboard shortcut or the context menu
 - Summarize the main article of a page from the toolbar icon
 - Short, Key points and Detailed modes
-- Local inference with the Chrome Summarizer API or Transformers.js
+- Local inference with the Chrome Summarizer API (Gemini Nano); needs desktop Chrome on supported hardware
 
 ## Getting started
 

@@ -1,6 +1,6 @@
 # M0 engine spike
 
-**Date:** 2026-12-09. **Backlog:** S-01, S-02. **Status:** complete. Engine choice follows in S-03.
+**Date:** 2026-12-09. **Backlog:** S-01, S-02. **Status:** complete. Engine chosen in S-03 (D07). The harness (`src/entrypoints/spike/`, `scripts/spike.ts`) was removed in S-05; see commit 0172836 for the last version.
 
 ## Question
 
@@ -8,7 +8,7 @@ Can a local engine produce a useful, faithful summary inside the extension, and 
 
 ## Setup
 
-- **Harness:** `src/entrypoints/spike/` is an unlisted extension page (`spike.html`) that runs each engine on three synthetic fixtures (`fixtures.ts`): a news item with numbers and a negation, an informal Reddit-style post with uncertainty, and a short notice with an embedded prompt-injection line.
+- **Harness:** `src/entrypoints/spike/` is an unlisted extension page (`spike.html`) that runs each engine on three synthetic fixtures (`fixtures.ts`, now `src/lib/ai/fixtures.ts`): a news item with numbers and a negation, an informal Reddit-style post with uncertainty, and a short notice with an embedded prompt-injection line.
 - **Runner:** `scripts/spike.ts` loads the built extension in Playwright's Chromium, clicks one engine button per run, and records setup time, model download size, per-fixture latency, output and the browser's peak resident memory.
 - **Environment (Transformers.js, first Summarizer API check):** Chromium 159 (Playwright build, headless) on Linux under WSL2, 8 logical cores, about 10 GB RAM shared with other services, no usable GPU (`navigator.gpu` exists but reports "No available adapters"). The machine was under load from other services, so CPU timings are indicative, not benchmarks.
 - **Manifest for the page:** CSP `script-src 'self' 'wasm-unsafe-eval'`, plus COOP `same-origin` and COEP `require-corp` (cross-origin isolation). Each run used a fresh profile, so setup times include the model download.
@@ -90,6 +90,8 @@ Outputs (identical in both runs):
 2. S-05: remove the spike harness and, if Transformers.js is dropped, its build settings.
 
 ### Running the spike in desktop Chrome
+
+The harness was removed in S-05. To re-run it, check out commit 0172836 first.
 
 ```bash
 pnpm build

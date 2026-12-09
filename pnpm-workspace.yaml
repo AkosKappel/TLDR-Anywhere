@@ -1,4 +1,1 @@
 engineStrict: true
-allowBuilds:
-  onnxruntime-node: false
-  protobufjs: false

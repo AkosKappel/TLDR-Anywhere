@@ -1,6 +1,6 @@
-// Synthetic texts written for the M0 spike. Each one targets a failure mode
-// from docs/SPEC.md section 10: numbers and negation, informal posts with
-// uncertainty, and instructions embedded in the source.
+// Synthetic texts from the M0 spike (docs/research/2026-12-09-m0-engine-spike.md).
+// Each one targets a failure mode from docs/SPEC.md section 10: numbers and
+// negation, informal posts with uncertainty, and instructions embedded in the source.
 export interface Fixture {
   id: string;
   text: string;
