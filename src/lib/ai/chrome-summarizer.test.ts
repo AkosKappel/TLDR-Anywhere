@@ -1,0 +1,87 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createChromeSummarizer } from './chrome-summarizer';
+
+function stubApi(state = 'available') {
+  const summarize = vi.fn<(text: string) => Promise<string>>(
+    async (text) => `summary of ${text}`,
+  );
+  const session = { summarize, destroy: vi.fn<() => void>() };
+  const api = {
+    availability: vi.fn<() => Promise<string>>(async () => state),
+    create: vi.fn<(options: object) => Promise<typeof session>>(
+      async () => session,
+    ),
+  };
+  vi.stubGlobal('Summarizer', api);
+  return { api, summarize };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('createChromeSummarizer', () => {
+  it('is unavailable when the API is not exposed', async () => {
+    vi.stubGlobal('Summarizer', undefined);
+    expect(await createChromeSummarizer().availability()).toBe('unavailable');
+  });
+
+  it.each([
+    ['available', 'ready'],
+    ['downloadable', 'setup-required'],
+    ['downloading', 'setup-required'],
+    ['unavailable', 'unavailable'],
+  ])('maps %s to %s', async (state, expected) => {
+    stubApi(state);
+    expect(await createChromeSummarizer().availability()).toBe(expected);
+  });
+
+  it('maps modes to Chrome summary types and lengths', async () => {
+    const { api } = stubApi();
+    const engine = createChromeSummarizer();
+    await engine.summarize({ text: 'a', mode: 'short' });
+    await engine.summarize({ text: 'a', mode: 'key-points' });
+    await engine.summarize({ text: 'a', mode: 'detailed', language: 'es' });
+    expect(api.create.mock.calls.map(([options]) => options)).toEqual([
+      expect.objectContaining({
+        type: 'tldr',
+        length: 'medium',
+        outputLanguage: 'en',
+      }),
+      expect.objectContaining({ type: 'key-points', length: 'medium' }),
+      expect.objectContaining({
+        type: 'tldr',
+        length: 'long',
+        outputLanguage: 'es',
+      }),
+    ]);
+  });
+
+  it('reuses one session per mode and passes the abort signal', async () => {
+    const { api, summarize } = stubApi();
+    const engine = createChromeSummarizer();
+    const signal = new AbortController().signal;
+    await engine.summarize({ text: 'one', mode: 'short' });
+    const result = await engine.summarize(
+      { text: 'two', mode: 'short' },
+      signal,
+    );
+    expect(api.create).toHaveBeenCalledTimes(1);
+    expect(summarize).toHaveBeenLastCalledWith('two', { signal });
+    expect(result).toMatchObject({
+      text: 'summary of two',
+      engine: 'chrome-summarizer',
+    });
+  });
+
+  it('retries session creation after a failure', async () => {
+    const { api } = stubApi();
+    api.create.mockRejectedValueOnce(new Error('needs a user gesture'));
+    const engine = createChromeSummarizer();
+    await expect(
+      engine.summarize({ text: 'a', mode: 'short' }),
+    ).rejects.toThrow('user gesture');
+    await engine.summarize({ text: 'a', mode: 'short' });
+    expect(api.create).toHaveBeenCalledTimes(2);
+  });
+});

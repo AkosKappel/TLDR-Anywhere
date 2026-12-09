@@ -10,6 +10,7 @@ src/
     background.ts        service worker (empty until commands and menus land)
   lib/
     ai/types.ts          Summarizer contract every engine adapter implements
+    ai/chrome-summarizer.ts  Chrome Summarizer API adapter: availability, mode mapping, sessions
     ai/fixtures.ts       synthetic test texts with key facts (from the M0 spike)
     extraction/          text normalization (selection and Readability later)
   styles.css             Tailwind entry
