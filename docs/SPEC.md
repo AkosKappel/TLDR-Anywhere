@@ -163,7 +163,7 @@ For full-page extraction, run Readability on a cloned document; never mutate the
 
 - Local-first means source text stays on device; initial model downloads may still need internet. Verify offline operation before advertising it.
 - No analytics, remote logging, browsing history collection or persistent raw text storage by default. Preferences can be stored locally. If summary caching is added, make it opt-in, bounded and clearable; avoid raw source persistence and explain sensitive-content implications.
-- Request minimum permissions. Candidate permissions: contextMenus, storage, activeTab and scripting as needed. Persistent floating selection UI may require broader host access; prefer optional/site-scoped access where practical, explain it, and obtain owner approval before requesting broad access.
+- Request minimum permissions. Candidate permissions: contextMenus, storage, activeTab and scripting as needed. Persistent floating selection UI may require broader host access; prefer optional/site-scoped access where practical, explain it, and obtain owner approval before requesting broad access. Decided (D18): `activeTab` by default, floating button only on sites the user allows.
 - Do not automatically read or summarize password fields, editable inputs or sensitive forms. Do not bypass paywalls or browser restrictions.
 - Bundle executable code according to Manifest V3 and store policy; validate model asset downloads, licenses and CSP separately. Never execute remote model output or webpage instructions.
 - Treat content and model output as untrusted; avoid unsafe HTML injection. Validate messages and do not expose privileged extension actions to webpages.

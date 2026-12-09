@@ -25,6 +25,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D15 | Inference runs in the content script                                    | Confirmed | 2026-12-09 |
 | D16 | Grounding check warns when a summary may follow embedded instructions   | Confirmed | 2026-12-09 |
 | D17 | Summary modes map to Chrome tldr medium, key-points medium, tldr long   | Proposed  | 2026-12-09 |
+| D18 | activeTab by default; floating button only on sites the user allows     | Confirmed | 2026-12-09 |
 
 ## Log
 
@@ -60,3 +61,7 @@ Evidence: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine
 ### 2026-12-09: D17, mode mapping for the Chrome Summarizer API (M-01)
 
 Chrome's `tldr` type gives 1, 3 or 5 sentences for short, medium and long, and `key-points` gives 3, 5 or 7 bullets. SPEC section 3 asks for 2 to 3 sentences (Short), 3 to 5 bullets (Key points) and 1 to 3 paragraphs (Detailed). Short maps to `tldr` medium (the spike's `tldr` short gave one long run-on sentence), Key points to `key-points` medium, Detailed to `tldr` long. Alternative for Detailed: the `teaser` type, rejected because it is written to make the reader want more rather than to cover the facts. Proposed until the evaluation set (A-05) checks output lengths. One session is kept per mode and language because creating one took 2 to 9 seconds in the spike.
+
+### 2026-12-09: D18, page access (S-04)
+
+Owner decision. The extension uses `activeTab` and `scripting`: the shortcut, context menu and toolbar icon grant access to the current tab when the user invokes them, and only then is the content script injected. No host permissions at install, so no "read and change all your data" warning. Alternative: `<all_urls>` host access so the floating TL;DR button appears on every page, rejected by the owner. Consequence: the floating button (F02) cannot appear on its own; it works on sites the user allows through `optional_host_permissions`, requested on a user gesture. Permissions are added to the manifest with the feature that first needs them.

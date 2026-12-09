@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: M1, messaging (M-02) and the selection UI (M-03 to M-05). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: M1. The shortcut (M-04) is the first entry point under `activeTab` (D18), then the popup (M-05) and states (M-06). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -20,7 +20,7 @@ Next: M1, messaging (M-02) and the selection UI (M-03 to M-05). Findings so far:
 | S-01 | Chrome Summarizer API spike                                       | P0       | Done   | 2026-12-09. Chrome 158 on Core Ultra 9 285H, Arc 140T: works on extension pages and in content scripts, 1 to 11 s warm, about 27 s on the first call. Faithful on news and Reddit; follows the embedded instruction, with or without a guard. |
 | S-02 | Transformers.js spike                                             | P0       | Done   | 2026-12-09. distilbart-cnn-6-6 and Qwen2.5-0.5B on CPU WASM: too slow and not faithful enough as a default. WebGPU untested (no GPU).                                                                                                         |
 | S-03 | Choose engine and inference context, update decision register     | P0       | Done   | 2026-12-09. Chrome Summarizer API only, in the content script; grounding check for embedded instructions (D07, D14 to D16).                                                                                                                   |
-| S-04 | Permissions strategy for selection UI (activeTab vs host access)  | P0       | To do  | Broad host access needs owner approval.                                                                                                                                                                                                       |
+| S-04 | Permissions strategy for selection UI (activeTab vs host access)  | P0       | Done   | 2026-12-09. D18: `activeTab` and `scripting`, no host permissions at install; floating button per site via optional host permissions.                                                                                                         |
 | S-05 | Remove spike harness from release builds; drop duplicate ORT WASM | P0       | Done   | 2026-12-09. Removed the spike page, probe, runner, Transformers.js, `ort/` hook, `'wasm-unsafe-eval'` CSP and COOP/COEP. Fixtures kept in `src/lib/ai/fixtures.ts`.                                                                           |
 
 ## M1: Selected-text MVP
@@ -29,8 +29,8 @@ Next: M1, messaging (M-02) and the selection UI (M-03 to M-05). Findings so far:
 | ---- | ---------------------------------------------------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-01 | Engine adapter for the chosen engine                       | P0       | Done   | 2026-12-09. `src/lib/ai/chrome-summarizer.ts`, unit-tested with a stubbed API; not yet run in Chrome (no UI). Fake adapter lands with the UI tests (M-03/M-05). |
 | M-02 | Typed messaging with request IDs and stale-result handling | P0       | To do  |                                                                                                                                                                 |
-| M-03 | Floating TL;DR button near selection (F02)                 | P0       | To do  | Capture text before click collapses selection.                                                                                                                  |
-| M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | To do  | Check conflicts.                                                                                                                                                |
+| M-03 | Floating TL;DR button near selection (F02)                 | P0       | To do  | Only on sites the user allows (D18, optional host permissions). Capture text before click collapses selection.                                                  |
+| M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | To do  | First entry point: grants `activeTab`, then inject the content script (D18). Check conflicts.                                                                   |
 | M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | To do  | Escape, focus, ARIA live status.                                                                                                                                |
 | M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | To do  | F09/F10 MVP part.                                                                                                                                               |
 | M-07 | Grounding check and warning for embedded instructions      | P0       | To do  | D16. Fixture: embedded-instruction.                                                                                                                             |
