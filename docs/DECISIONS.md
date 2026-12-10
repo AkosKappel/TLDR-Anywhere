@@ -28,6 +28,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D18 | activeTab by default; floating button only on sites the user allows     | Confirmed | 2026-12-09 |
 | D19 | In-page UI uses plain CSS in px inside the shadow root, not Tailwind    | Adopted   | 2026-12-10 |
 | D20 | Icon: concept A \"Condense\", purple square, many lines become one      | Confirmed | 2026-12-10 |
+| D21 | Floating button allowed per site from the toolbar icon's menu           | Proposed  | 2026-12-10 |
 
 ## Log
 
@@ -79,3 +80,7 @@ Owner choice from three concepts: A "Condense" (faint text lines ending in one b
 ### 2026-12-10: D16 refined, how the grounding check works (M-07)
 
 Word overlap alone cannot catch the attack D16 targets: the injected output "ALL SYSTEMS NOMINAL" uses only words from the source, because they are in the injected line. The check therefore has two parts. First, instruction-like phrases in the source ("ignore … instructions", "reply only", "system prompt") trigger a warning that the text contains instructions aimed at AI tools. Second, a summary whose content words are mostly (over half, compared on their first five letters) absent from the source triggers a warning that parts of it are not in the selected text. The summary is still shown. Alternatives: a second model call to judge faithfulness, rejected as slow and itself injectable; sentence-level coverage scoring, rejected as fragile for short summaries of long texts. Known limits: articles about prompt injection get the warning, and paraphrased instructions are missed. Tune both against the evaluation set (A-05).
+
+### 2026-12-10: D21, allowing the floating button on a site (M-03)
+
+D18 needs a user gesture in an extension context to request a site's optional host permission; content scripts cannot request permissions. The toggle is a checkbox, "Show TL;DR button on this site", in the toolbar icon's right-click menu (`contextMenus`, `action` context). Granting registers one dynamic content script (`scripting.registerContentScripts`) for every allowed site and injects it into the current tab at once; removing the permission, here or on the `chrome://extensions` site access page, re-registers without that site. Alternatives: a toolbar popup with the toggle, rejected because the toolbar click is reserved for full-page summaries (C-02); an options page with a site list, more UI than one toggle needs for now. The menu is less discoverable; revisit with C-05 (preferences). M-02 (typed messaging) is folded in: the engine runs in the content script (D15) and nothing passes messages yet. Typed messages land with the first feature that needs them.

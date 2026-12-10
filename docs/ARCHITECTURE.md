@@ -7,11 +7,13 @@ How the extension is built today. The target design is in [SPEC.md](SPEC.md) sec
 ```text
 src/
   entrypoints/
-    background.ts        service worker: Alt+S command injects the summarize script into the tab
-    summarize.content.tsx runtime-injected content script: selection to summary popup (D15, D18)
+    background.ts        service worker: Alt+S injection, site menu, selection script registration
+    summarize.content.ts runtime-injected on Alt+S: current selection to summary popup (D18)
+    selection.content.ts registered for allowed sites: floating TL;DR button (F02, D21)
   components/
     SummaryPopup.tsx     in-page popup (F04), mounted in a WXT shadow root
     summary-popup.css    its plain CSS in px, inlined into the shadow root (D19)
+    floating-button.css  plain CSS for the floating TL;DR button
   lib/
     ai/types.ts          Summarizer contract every engine adapter implements
     ai/chrome-summarizer.ts  Chrome Summarizer API adapter: availability, mode mapping, sessions
@@ -19,7 +21,9 @@ src/
     ai/errors.ts         maps API errors to short user messages and retry
     ai/fixtures.ts       synthetic test texts with key facts (from the M0 spike)
     extraction/          text normalization (selection and Readability later)
-    ui/place-popup.ts    keeps the popup near the selection and inside the viewport
+    ui/place-popup.ts    keeps the popup and button near the selection and inside the viewport
+    ui/show-summary.tsx  runs the engine in the page and drives the popup (D15)
+    site-access.ts       match pattern for one site's optional host permission
   styles.css             Tailwind entry
 public/icon/             16, 32, 48 and 128 px PNGs; WXT adds them to the manifest
 assets/icon.svg          icon source (D20)
@@ -33,8 +37,10 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 ## Manifest
 
 - Manifest V3, Chrome desktop.
-- Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18).
-- Host permissions: none. The content script uses WXT `registration: 'runtime'` without `matches`, so it is not in the manifest.
+- Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18); `contextMenus` for the site toggle in the toolbar icon's menu (D21).
+- Host permissions: none at install. `optional_host_permissions` covers `http` and `https`; the user grants one site at a time (D21). Both content scripts use WXT `registration: 'runtime'` without `matches`, so neither is in the manifest: the background registers `selection.js` for the granted sites.
+- Action: a toolbar icon with no popup, so it can host the site menu now and the full-page summary later (C-02).
+- Messaging: none. Each content script calls the engine itself; they share the session cache and the open popup through globals in the extension's isolated world.
 - Commands: `summarize-selection`, suggested Alt+S.
 - Default extension CSP; no cross-origin isolation. The Transformers.js spike needed `'wasm-unsafe-eval'`, COOP/COEP and a bundled ONNX Runtime; all were removed in S-05 (D14).
 

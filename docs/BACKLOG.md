@@ -1,6 +1,6 @@
 # TLDR Anywhere: Backlog
 
-Work queue and progress per milestone. Updated 2026-12-09.
+Work queue and progress per milestone. Updated 2026-12-10.
 
 **Status:** To do | In progress | Done | Blocked | Idea (not committed).
 **Priority:** P0 = MVP (M0/M1) | P1 = core (M2) | P2 = advanced (M3) | P3 = release (M4).
@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: messaging (M-02), the last M1 item, then M2. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: M2, starting with the context menu (C-01). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -28,8 +28,8 @@ Next: messaging (M-02), the last M1 item, then M2. Findings so far: [research/20
 | ID   | Task                                                       | Priority | Status | Notes                                                                                                                                                                                                                                                         |
 | ---- | ---------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M-01 | Engine adapter for the chosen engine                       | P0       | Done   | 2026-12-09. `src/lib/ai/chrome-summarizer.ts`, unit-tested with a stubbed API; not yet run in Chrome (no UI). Fake adapter lands with the UI tests (M-03/M-05).                                                                                               |
-| M-02 | Typed messaging with request IDs and stale-result handling | P0       | To do  |                                                                                                                                                                                                                                                               |
-| M-03 | Floating TL;DR button near selection (F02)                 | P0       | To do  | Only on sites the user allows (D18, optional host permissions). Capture text before click collapses selection.                                                                                                                                                |
+| M-02 | Typed messaging with request IDs and stale-result handling | P0       | Done   | 2026-12-10, folded into M-03 (D21): nothing passes messages, the engine runs in the content script, and a new request closes the old popup and aborts it.                                                                                                     |
+| M-03 | Floating TL;DR button near selection (F02)                 | P0       | Done   | 2026-12-10. Toolbar icon menu checkbox allows the current site (D21); button after selecting 8 or more words, text captured before the click. Service worker smoke-tested in headless Chromium; owner checked the button flow in Chrome.                      |
 | M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | Done   | 2026-12-10. Alt+S injects `summarize.content.ts` under `activeTab`; summary in the console until M-05. Conflicts not checked.                                                                                                                                 |
 | M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | Done   | 2026-12-10. `SummaryPopup.tsx` in a WXT shadow root, plain CSS (D19). Escape, focus in and back, `role=status`. Owner saw it work in dark mode; Escape, flip above and replace not yet checked. No browser test: Playwright cannot press extension shortcuts. |
 | M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | Done   | 2026-12-10. Setup with Download model button, progress bar, unsupported state, mapped errors with Try again, click-outside dismiss, close aborts. Setup and unsupported states not checked manually (model installed, supported hardware).                    |

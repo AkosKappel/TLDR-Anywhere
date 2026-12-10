@@ -1,0 +1,25 @@
+/* Plain CSS in px inside the shadow root (D19). Brand purple from the icon. */
+button {
+  position: fixed;
+  z-index: 2147483647;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #534ab7;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  font:
+    700 13px/20px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+button:hover {
+  background: #3c3489;
+}
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+button[hidden] {
+  display: none;
+}

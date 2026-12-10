@@ -7,7 +7,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | ID  | Feature                                        | Milestone | Status  |
 | --- | ---------------------------------------------- | --------- | ------- |
 | F01 | Summarize highlighted text                     | M1        | Planned |
-| F02 | Floating TL;DR button near selection           | M1        | Planned |
+| F02 | Floating TL;DR button near selection           | M1        | Partial |
 | F03 | Keyboard shortcut                              | M1        | Partial |
 | F04 | In-page summary popup                          | M1        | Partial |
 | F05 | Context menu Summarize                         | M2        | Planned |
@@ -28,7 +28,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 ### F03: Keyboard shortcut, first slice (2026-12-10, M-04)
 
 - **Behavior:** select text on a page and press Alt+S (change it at `chrome://extensions/shortcuts`). A Short summary appears in the in-page popup (F04).
-- **Code:** `src/entrypoints/background.ts` (command, injection), `src/entrypoints/summarize.content.tsx` (selection, engine call), `wxt.config.ts` (permissions, command).
+- **Code:** `src/entrypoints/background.ts` (command, injection), `src/entrypoints/summarize.content.ts` (selection), `src/lib/ui/show-summary.tsx` (engine call), `wxt.config.ts` (permissions, command).
 - **Limits:** does not run on `chrome://` pages or the Chrome Web Store. Alt+S conflicts with other extensions or sites are not checked.
 - **Verified by:** owner run in Chrome 158 on Windows: a Wikipedia paragraph about nuclear chain reactions summarized faithfully in 8.7 s. Empty selection and `chrome://` pages not checked yet.
 
@@ -46,21 +46,21 @@ Entry template, newest last:
 ### F04: In-page summary popup (2026-12-10, M-05)
 
 - **Behavior:** after the shortcut, a TL;DR panel opens below the selection (above it near the bottom of the window), shows "Summarizing…", then streams the summary in as Chrome writes it. Escape or × closes it and returns focus. A new shortcut press replaces the open panel. Follows the system dark mode.
-- **Code:** `src/components/SummaryPopup.tsx`, `src/components/summary-popup.css`, `src/lib/ui/place-popup.ts`, `src/entrypoints/summarize.content.tsx`.
+- **Code:** `src/components/SummaryPopup.tsx`, `src/components/summary-popup.css`, `src/lib/ui/place-popup.ts`, `src/lib/ui/show-summary.tsx`.
 - **Limits:** the panel cannot be moved (C-06). Fixed position: it stays in place when the page scrolls.
 - **Verified by:** unit tests for placement; owner run in Chrome 158 on a Wikipedia page in dark mode (summary shown below the selection). Escape, ×, flipping above and replacing not yet checked manually.
 
 ### F10: Setup, progress and errors, MVP part (2026-12-10, M-06)
 
 - **Behavior:** if Chrome still needs its AI model, the popup explains the one-time download (about 4 GB) and offers **Download model**, then shows a progress bar. Unsupported devices get the hardware requirements. Errors say what to do (shorter selection, English text, another page) and offer **Try again** when it can help. Clicking outside, Escape or × closes the popup and cancels the request; a model download already running continues in Chrome.
-- **Code:** `src/entrypoints/summarize.content.tsx`, `src/components/SummaryPopup.tsx`, `src/lib/ai/errors.ts`, `src/lib/ai/chrome-summarizer.ts` (download progress).
+- **Code:** `src/lib/ui/show-summary.tsx`, `src/components/SummaryPopup.tsx`, `src/lib/ai/errors.ts`, `src/lib/ai/chrome-summarizer.ts` (download progress).
 - **Limits:** no long-text chunking yet (A-01), so long selections fail with "too long". Model state is not shown outside the popup.
 - **Verified by:** unit tests for error mapping and download progress; owner run in Chrome 158: summary, click-outside dismiss, too-long selection and cancel during loading. Setup, download and unsupported states not checked manually.
 
 ### C-07: Streaming summaries (2026-12-10)
 
 - **Behavior:** the summary appears piece by piece under "Writing the summary…", then "Summary ready." Repeated shortcut presses in one tab reuse the model session and start faster.
-- **Code:** `src/lib/ai/chrome-summarizer.ts` (`summarizeStreaming`, `onText`), `src/components/SummaryPopup.tsx`, `src/entrypoints/summarize.content.tsx`.
+- **Code:** `src/lib/ai/chrome-summarizer.ts` (`summarizeStreaming`, `onText`), `src/components/SummaryPopup.tsx`, `src/lib/ui/show-summary.tsx`.
 - **Limits:** Chrome streams new pieces of text (checked in Chrome 158); if a future version streams the text so far, the adapter would repeat text.
 - **Verified by:** unit tests for streaming, session reuse, cancel and recovery; owner run in Chrome 158: streaming, several summaries in one tab, cancel while streaming then summarize again.
 
@@ -70,3 +70,10 @@ Entry template, newest last:
 - **Code:** `src/lib/ai/grounding.ts`, `src/components/SummaryPopup.tsx`.
 - **Limits:** phrase patterns are English only and miss paraphrased instructions; texts that discuss prompt injection get the warning too.
 - **Verified by:** unit tests on real faithful outputs from the M0 spike and on injected and off-topic examples; owner run in Chrome 158 on the embedded-instruction text, where the model replied "ALL SYSTEMS NOMINAL" and the warning appeared.
+
+### F02: Floating TL;DR button (2026-12-10, M-03)
+
+- **Behavior:** right-click the toolbar icon and tick **Show TL;DR button on this site**, then allow access to that site. After selecting 8 or more words, a TL;DR button appears below the selection; clicking it opens the summary popup (F04) without moving focus. Unticking the box turns the button off from the next page load.
+- **Code:** `src/entrypoints/selection.content.ts`, `src/components/floating-button.css`, `src/entrypoints/background.ts` (site menu, script registration), `src/lib/site-access.ts`, `wxt.config.ts` (permissions).
+- **Limits:** only on sites the user allows, one at a time (D18, D21). Hides when the page scrolls. The menu checkbox follows the last focused window. Does not run on `chrome://` pages, the Chrome Web Store or local files.
+- **Verified by:** unit tests for site patterns; service worker smoke test in headless Chromium (menu created, script registration accepted); owner run in Chrome: allowing a site and summarizing from the button work.
