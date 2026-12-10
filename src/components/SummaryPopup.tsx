@@ -8,6 +8,7 @@ export type PopupState =
   | { status: 'setup'; onDownload: () => void }
   | { status: 'downloading'; progress: number }
   | { status: 'unavailable' }
+  | { status: 'streaming'; text: string }
   | { status: 'done'; text: string }
   | { status: 'error'; message: string; onRetry?: () => void };
 
@@ -16,6 +17,7 @@ const statusText = {
   setup: 'One-time setup needed.',
   downloading: 'Downloading the AI model…',
   unavailable: 'Not available on this device.',
+  streaming: 'Writing the summary…',
   done: 'Summary ready.',
   error: 'Could not summarize.',
 };
@@ -94,7 +96,9 @@ export function SummaryPopup(props: {
       <p className="status" role="status">
         {statusText[state.status]}
       </p>
-      {state.status === 'done' && <p className="summary">{state.text}</p>}
+      {(state.status === 'streaming' || state.status === 'done') && (
+        <p className="summary">{state.text}</p>
+      )}
       {state.status === 'setup' && (
         <>
           <p className="summary">

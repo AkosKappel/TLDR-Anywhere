@@ -130,6 +130,7 @@ interface Summarizer {
     options?: {
       signal?: AbortSignal;
       onDownloadProgress?: (fraction: number) => void;
+      onText?: (textSoFar: string) => void;
     },
   ): Promise<SummaryResult>;
 }

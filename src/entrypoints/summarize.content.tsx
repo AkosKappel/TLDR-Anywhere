@@ -70,12 +70,17 @@ export default defineContentScript({
                   ? { status: 'downloading', progress }
                   : { status: 'loading' },
               ),
+            onText: (soFar) => render({ status: 'streaming', text: soFar }),
           },
         );
         render({ status: 'done', text: result.text });
       } catch (error) {
         if (!open) return;
-        console.warn('TLDR Anywhere could not summarize.', error);
+        // Name and message as text: the extension error page prints a
+        // DOMException as "[object DOMException]".
+        const detail =
+          error instanceof Error ? `${error.name}: ${error.message}` : error;
+        console.warn('TLDR Anywhere could not summarize.', detail);
         const { message, canRetry } = describeError(error);
         render({
           status: 'error',

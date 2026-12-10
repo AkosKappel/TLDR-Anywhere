@@ -27,3 +27,7 @@ The Summarizer API needs desktop Chrome on Windows 10/11, macOS 13+, Linux or Ch
 ### `Summarizer.create()` rejects while the model is downloadable
 
 Creating a session while the model still needs downloading requires user activation (a click or key press in that page). Start it from a user gesture.
+
+### The first summary works, later ones fail with a DOMException
+
+Chrome destroys a Summarizer session when the `signal` passed to `Summarizer.create()` aborts. A cached session created with a popup's signal dies when that popup closes, and every later request in the tab fails. Pass the signal only to `summarize()` or `summarizeStreaming()`, never to a `create()` whose session is reused. The extension's error page prints a DOMException as `[object DOMException]`; log `error.name` and `error.message` to see the real error.

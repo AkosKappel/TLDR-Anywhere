@@ -1,11 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createChromeSummarizer } from './chrome-summarizer';
 
+function streamOf(chunks: string[]) {
+  return new ReadableStream<string>({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(chunk);
+      controller.close();
+    },
+  });
+}
+
 function stubApi(state = 'available') {
-  const summarize = vi.fn<(text: string) => Promise<string>>(
-    async (text) => `summary of ${text}`,
+  const summarize = vi.fn<(text: string) => ReadableStream<string>>((text) =>
+    streamOf(['summary ', `of ${text}`]),
   );
-  const session = { summarize, destroy: vi.fn<() => void>() };
+  const session = {
+    summarizeStreaming: summarize,
+    destroy: vi.fn<() => void>(),
+  };
   const api = {
     availability: vi.fn<() => Promise<string>>(async () => state),
     create: vi.fn<
@@ -70,6 +82,8 @@ describe('createChromeSummarizer', () => {
     );
     expect(api.create).toHaveBeenCalledTimes(1);
     expect(summarize).toHaveBeenLastCalledWith('two', { signal });
+    // Chrome destroys a session when its create() signal aborts.
+    expect(api.create.mock.calls[0]?.[0]).not.toHaveProperty('signal');
     expect(result).toMatchObject({
       text: 'summary of two',
       engine: 'chrome-summarizer',
@@ -96,7 +110,9 @@ describe('createChromeSummarizer', () => {
         Object.assign(new Event('downloadprogress'), { loaded: 0.5 }),
       );
       return {
-        summarize: vi.fn<(text: string) => Promise<string>>(async () => 'done'),
+        summarizeStreaming: vi.fn<(text: string) => ReadableStream<string>>(
+          () => streamOf(['done']),
+        ),
         destroy: vi.fn<() => void>(),
       };
     });
@@ -106,5 +122,47 @@ describe('createChromeSummarizer', () => {
       { onDownloadProgress: (fraction) => progress.push(fraction) },
     );
     expect(progress).toEqual([0.5]);
+  });
+
+  it('reports the summary so far while it streams', async () => {
+    stubApi();
+    const seen: string[] = [];
+    const result = await createChromeSummarizer().summarize(
+      { text: 'x', mode: 'short' },
+      { onText: (text) => seen.push(text) },
+    );
+    expect(seen).toEqual(['summary ', 'summary of x']);
+    expect(result.text).toBe('summary of x');
+  });
+
+  it('creates a new session after summarizing fails', async () => {
+    const { api, summarize } = stubApi();
+    summarize.mockImplementationOnce(() => {
+      throw new DOMException('destroyed', 'InvalidStateError');
+    });
+    const engine = createChromeSummarizer();
+    await expect(
+      engine.summarize({ text: 'a', mode: 'short' }),
+    ).rejects.toThrow('destroyed');
+    await engine.summarize({ text: 'a', mode: 'short' });
+    expect(api.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the session when the caller cancels', async () => {
+    const { api, summarize } = stubApi();
+    const controller = new AbortController();
+    summarize.mockImplementationOnce(() => {
+      controller.abort();
+      throw new DOMException('cancelled', 'AbortError');
+    });
+    const engine = createChromeSummarizer();
+    await expect(
+      engine.summarize(
+        { text: 'a', mode: 'short' },
+        { signal: controller.signal },
+      ),
+    ).rejects.toThrow('cancelled');
+    await engine.summarize({ text: 'a', mode: 'short' });
+    expect(api.create).toHaveBeenCalledTimes(1);
   });
 });

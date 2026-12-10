@@ -11,10 +11,11 @@ import type {
 // Minimal typing for Chrome's built-in Summarizer API, which TypeScript's DOM
 // library does not include yet.
 interface NativeSummarizer {
-  summarize(
+  // Each chunk is the next piece of text, not the text so far.
+  summarizeStreaming(
     text: string,
-    options?: { signal?: AbortSignal; context?: string },
-  ): Promise<string>;
+    options?: { signal?: AbortSignal },
+  ): ReadableStream<string>;
   destroy(): void;
 }
 interface NativeSummarizerOptions {
@@ -77,7 +78,7 @@ export function createChromeSummarizer(): Summarizer {
     },
 
     async summarize(request: SummaryRequest, options: SummarizeOptions = {}) {
-      const { signal, onDownloadProgress } = options;
+      const { signal, onDownloadProgress, onText } = options;
       const api = globalThis.Summarizer;
       if (!api) throw new Error('The Chrome Summarizer API is not available.');
       const start = performance.now();
@@ -85,9 +86,10 @@ export function createChromeSummarizer(): Summarizer {
       let session = sessions.get(key);
       if (!session) {
         // Creating may start the model download, which needs a user gesture.
+        // No signal here: Chrome destroys a session when its create() signal
+        // aborts, and this one outlives the popup that created it.
         session = api.create({
           ...nativeOptions(request.mode, request.language),
-          signal,
           // Chrome reports `loaded` as a fraction from 0 to 1.
           monitor: (monitor) =>
             monitor.addEventListener('downloadprogress', (event) => {
@@ -99,7 +101,25 @@ export function createChromeSummarizer(): Summarizer {
         sessions.set(key, session);
         void session.catch(() => sessions.delete(key));
       }
-      const text = await (await session).summarize(request.text, { signal });
+      let text = '';
+      try {
+        const reader = (await session)
+          .summarizeStreaming(request.text, { signal })
+          .getReader();
+        // Chrome streams new pieces of text, not the text so far.
+        for (
+          let chunk = await reader.read();
+          !chunk.done;
+          chunk = await reader.read()
+        ) {
+          text += chunk.value;
+          onText?.(text);
+        }
+      } catch (error) {
+        // A failed session may be unusable; the next request creates a new one.
+        if (!signal?.aborted) sessions.delete(key);
+        throw error;
+      }
       return {
         text,
         engine: 'chrome-summarizer',

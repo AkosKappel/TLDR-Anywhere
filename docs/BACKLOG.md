@@ -37,15 +37,15 @@ Next: the grounding check (M-07) and messaging (M-02). Findings so far: [researc
 
 ## M2: Core extension
 
-| ID   | Task                                                 | Priority | Status | Notes                                                                                                                               |
-| ---- | ---------------------------------------------------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| C-01 | Context menu Summarize (F05)                         | P1       | To do  |                                                                                                                                     |
-| C-02 | Toolbar: full-page Readability extraction (F06/F07)  | P1       | To do  | Cloned document; Reddit fixture.                                                                                                    |
-| C-03 | Short, Key points, Detailed modes (F08)              | P1       | To do  | Owner wants a format setting (bullets, one short sentence, others). Chrome types: `tldr`, `key-points`, `headline`, `teaser` (D17). |
-| C-04 | Copy and regenerate (F09)                            | P1       | To do  |                                                                                                                                     |
-| C-05 | Theme and local preferences (F11)                    | P1       | To do  | Includes the format setting from C-03.                                                                                              |
-| C-06 | Movable summary panel (drag to reposition)           | P1       | Idea   | Owner request 2026-12-10. Keyboard alternative needed.                                                                              |
-| C-07 | Stream the summary into the popup as it is generated | P1       | Idea   | Owner request 2026-12-10. Chrome `summarizeStreaming()`; contract needs a streaming option.                                         |
+| ID   | Task                                                 | Priority | Status | Notes                                                                                                                                                          |
+| ---- | ---------------------------------------------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C-01 | Context menu Summarize (F05)                         | P1       | To do  |                                                                                                                                                                |
+| C-02 | Toolbar: full-page Readability extraction (F06/F07)  | P1       | To do  | Cloned document; Reddit fixture.                                                                                                                               |
+| C-03 | Short, Key points, Detailed modes (F08)              | P1       | To do  | Owner wants a format setting (bullets, one short sentence, others). Chrome types: `tldr`, `key-points`, `headline`, `teaser` (D17).                            |
+| C-04 | Copy and regenerate (F09)                            | P1       | To do  |                                                                                                                                                                |
+| C-05 | Theme and local preferences (F11)                    | P1       | To do  | Includes the format setting from C-03.                                                                                                                         |
+| C-06 | Movable summary panel (drag to reposition)           | P1       | Idea   | Owner request 2026-12-10. Keyboard alternative needed.                                                                                                         |
+| C-07 | Stream the summary into the popup as it is generated | P1       | Done   | 2026-12-10, moved up by the owner. `summarizeStreaming()` behind an `onText` option. Also fixes an M-06 bug: cached sessions died when the first popup closed. |
 
 ## M3: Advanced AI and polish
 

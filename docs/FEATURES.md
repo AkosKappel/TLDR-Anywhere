@@ -45,14 +45,21 @@ Entry template, newest last:
 
 ### F04: In-page summary popup (2026-12-10, M-05)
 
-- **Behavior:** after the shortcut, a TL;DR panel opens below the selection (above it near the bottom of the window), shows "Summarizing…", then the summary. Escape or × closes it and returns focus. A new shortcut press replaces the open panel. Follows the system dark mode.
+- **Behavior:** after the shortcut, a TL;DR panel opens below the selection (above it near the bottom of the window), shows "Summarizing…", then streams the summary in as Chrome writes it. Escape or × closes it and returns focus. A new shortcut press replaces the open panel. Follows the system dark mode.
 - **Code:** `src/components/SummaryPopup.tsx`, `src/components/summary-popup.css`, `src/lib/ui/place-popup.ts`, `src/entrypoints/summarize.content.tsx`.
-- **Limits:** the panel cannot be moved (C-06). The summary appears all at once, not streamed (C-07). Fixed position: it stays in place when the page scrolls.
+- **Limits:** the panel cannot be moved (C-06). Fixed position: it stays in place when the page scrolls.
 - **Verified by:** unit tests for placement; owner run in Chrome 158 on a Wikipedia page in dark mode (summary shown below the selection). Escape, ×, flipping above and replacing not yet checked manually.
 
 ### F10: Setup, progress and errors, MVP part (2026-12-10, M-06)
 
-- **Behavior:** if Chrome still needs its AI model, the popup explains the one-time download (about 4 GB) and offers **Download model**, then shows a progress bar. Unsupported devices get the hardware requirements. Errors say what to do (shorter selection, English text, another page) and offer **Try again** when it can help. Clicking outside, Escape or × closes the popup and cancels the request or download.
+- **Behavior:** if Chrome still needs its AI model, the popup explains the one-time download (about 4 GB) and offers **Download model**, then shows a progress bar. Unsupported devices get the hardware requirements. Errors say what to do (shorter selection, English text, another page) and offer **Try again** when it can help. Clicking outside, Escape or × closes the popup and cancels the request; a model download already running continues in Chrome.
 - **Code:** `src/entrypoints/summarize.content.tsx`, `src/components/SummaryPopup.tsx`, `src/lib/ai/errors.ts`, `src/lib/ai/chrome-summarizer.ts` (download progress).
 - **Limits:** no long-text chunking yet (A-01), so long selections fail with "too long". Model state is not shown outside the popup.
 - **Verified by:** unit tests for error mapping and download progress; owner run in Chrome 158: summary, click-outside dismiss, too-long selection and cancel during loading. Setup, download and unsupported states not checked manually.
+
+### C-07: Streaming summaries (2026-12-10)
+
+- **Behavior:** the summary appears piece by piece under "Writing the summary…", then "Summary ready." Repeated shortcut presses in one tab reuse the model session and start faster.
+- **Code:** `src/lib/ai/chrome-summarizer.ts` (`summarizeStreaming`, `onText`), `src/components/SummaryPopup.tsx`, `src/entrypoints/summarize.content.tsx`.
+- **Limits:** Chrome streams new pieces of text (checked in Chrome 158); if a future version streams the text so far, the adapter would repeat text.
+- **Verified by:** unit tests for streaming, session reuse, cancel and recovery; owner run in Chrome 158: streaming, several summaries in one tab, cancel while streaming then summarize again.

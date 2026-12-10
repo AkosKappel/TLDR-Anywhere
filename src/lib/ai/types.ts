@@ -20,6 +20,8 @@ export interface SummarizeOptions {
   signal?: AbortSignal;
   // Model download progress from 0 to 1, when summarizing starts a download.
   onDownloadProgress?: (fraction: number) => void;
+  // The summary so far, called as the engine generates it.
+  onText?: (textSoFar: string) => void;
 }
 
 export interface Summarizer {
