@@ -15,6 +15,7 @@ src/
   lib/
     ai/types.ts          Summarizer contract every engine adapter implements
     ai/chrome-summarizer.ts  Chrome Summarizer API adapter: availability, mode mapping, sessions
+    ai/grounding.ts      warns when a summary may follow embedded instructions (D16)
     ai/errors.ts         maps API errors to short user messages and retry
     ai/fixtures.ts       synthetic test texts with key facts (from the M0 spike)
     extraction/          text normalization (selection and Readability later)

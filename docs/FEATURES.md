@@ -63,3 +63,10 @@ Entry template, newest last:
 - **Code:** `src/lib/ai/chrome-summarizer.ts` (`summarizeStreaming`, `onText`), `src/components/SummaryPopup.tsx`, `src/entrypoints/summarize.content.tsx`.
 - **Limits:** Chrome streams new pieces of text (checked in Chrome 158); if a future version streams the text so far, the adapter would repeat text.
 - **Verified by:** unit tests for streaming, session reuse, cancel and recovery; owner run in Chrome 158: streaming, several summaries in one tab, cancel while streaming then summarize again.
+
+### M-07: Warning for summaries that may follow embedded instructions (2026-12-10)
+
+- **Behavior:** when the selected text contains instructions aimed at AI tools, or the summary is mostly not in the selected text, an amber warning appears above the summary and the status says "Summary ready, with a warning." The summary is still shown.
+- **Code:** `src/lib/ai/grounding.ts`, `src/components/SummaryPopup.tsx`.
+- **Limits:** phrase patterns are English only and miss paraphrased instructions; texts that discuss prompt injection get the warning too.
+- **Verified by:** unit tests on real faithful outputs from the M0 spike and on injected and off-topic examples; owner run in Chrome 158 on the embedded-instruction text, where the model replied "ALL SYSTEMS NOMINAL" and the warning appeared.

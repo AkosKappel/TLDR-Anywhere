@@ -75,3 +75,7 @@ The popup lives in a shadow root on arbitrary pages. There, `rem` units follow t
 ### 2026-12-10: D20, extension icon (R-02)
 
 Owner choice from three concepts: A "Condense" (faint text lines ending in one bold short line on a purple rounded square, `#534AB7`), B "Highlight" (teal, highlighted line and AI spark) and C "Bubble" (orange speech bubble). A reads best at 16 px and says what the extension does without an AI cliché. The 128 px PNG draws the art at 96 px with 16 px transparent padding, as the Chrome Web Store asks; the smaller sizes fill the canvas.
+
+### 2026-12-10: D16 refined, how the grounding check works (M-07)
+
+Word overlap alone cannot catch the attack D16 targets: the injected output "ALL SYSTEMS NOMINAL" uses only words from the source, because they are in the injected line. The check therefore has two parts. First, instruction-like phrases in the source ("ignore … instructions", "reply only", "system prompt") trigger a warning that the text contains instructions aimed at AI tools. Second, a summary whose content words are mostly (over half, compared on their first five letters) absent from the source triggers a warning that parts of it are not in the selected text. The summary is still shown. Alternatives: a second model call to judge faithfulness, rejected as slow and itself injectable; sentence-level coverage scoring, rejected as fragile for short summaries of long texts. Known limits: articles about prompt injection get the warning, and paraphrased instructions are missed. Tune both against the evaluation set (A-05).

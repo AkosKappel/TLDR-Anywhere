@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: the grounding check (M-07) and messaging (M-02). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: messaging (M-02), the last M1 item, then M2. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -33,7 +33,7 @@ Next: the grounding check (M-07) and messaging (M-02). Findings so far: [researc
 | M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | Done   | 2026-12-10. Alt+S injects `summarize.content.ts` under `activeTab`; summary in the console until M-05. Conflicts not checked.                                                                                                                                 |
 | M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | Done   | 2026-12-10. `SummaryPopup.tsx` in a WXT shadow root, plain CSS (D19). Escape, focus in and back, `role=status`. Owner saw it work in dark mode; Escape, flip above and replace not yet checked. No browser test: Playwright cannot press extension shortcuts. |
 | M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | Done   | 2026-12-10. Setup with Download model button, progress bar, unsupported state, mapped errors with Try again, click-outside dismiss, close aborts. Setup and unsupported states not checked manually (model installed, supported hardware).                    |
-| M-07 | Grounding check and warning for embedded instructions      | P0       | To do  | D16. Fixture: embedded-instruction.                                                                                                                                                                                                                           |
+| M-07 | Grounding check and warning for embedded instructions      | P0       | Done   | 2026-12-10. Instruction-phrase detector plus word-overlap check (D16 refinement). Owner saw the warning on the embedded-instruction text; no-warning case covered by unit tests on real spike outputs only.                                                   |
 
 ## M2: Core extension
 

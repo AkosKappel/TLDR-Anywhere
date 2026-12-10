@@ -6,6 +6,7 @@ import { SummaryPopup, type PopupState } from '@/components/SummaryPopup';
 import popupCss from '@/components/summary-popup.css?inline';
 import { createChromeSummarizer } from '@/lib/ai/chrome-summarizer';
 import { describeError } from '@/lib/ai/errors';
+import { checkGrounding } from '@/lib/ai/grounding';
 import type { Summarizer } from '@/lib/ai/types';
 import { normalizeText } from '@/lib/extraction/normalize';
 
@@ -73,7 +74,11 @@ export default defineContentScript({
             onText: (soFar) => render({ status: 'streaming', text: soFar }),
           },
         );
-        render({ status: 'done', text: result.text });
+        render({
+          status: 'done',
+          text: result.text,
+          warning: checkGrounding(text, result.text),
+        });
       } catch (error) {
         if (!open) return;
         // Name and message as text: the extension error page prints a

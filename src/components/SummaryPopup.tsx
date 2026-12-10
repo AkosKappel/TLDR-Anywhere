@@ -1,6 +1,7 @@
 // In-page summary popup (F04), rendered inside a shadow root. Text from the
 // page and the model is rendered as React text, never as HTML.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { GroundingWarning } from '@/lib/ai/grounding';
 import { placePopup, type Box } from '@/lib/ui/place-popup';
 
 export type PopupState =
@@ -9,8 +10,15 @@ export type PopupState =
   | { status: 'downloading'; progress: number }
   | { status: 'unavailable' }
   | { status: 'streaming'; text: string }
-  | { status: 'done'; text: string }
+  | { status: 'done'; text: string; warning?: GroundingWarning }
   | { status: 'error'; message: string; onRetry?: () => void };
+
+const warningText: Record<GroundingWarning, string> = {
+  'embedded-instructions':
+    'This text contains instructions aimed at AI tools. The summary may follow them instead of summarizing. Check the original text.',
+  'unsupported-content':
+    'Parts of this summary are not in the selected text. Check the original text.',
+};
 
 const statusText = {
   loading: 'Summarizing the selected text…',
@@ -94,8 +102,13 @@ export function SummaryPopup(props: {
         </button>
       </div>
       <p className="status" role="status">
-        {statusText[state.status]}
+        {state.status === 'done' && state.warning
+          ? 'Summary ready, with a warning.'
+          : statusText[state.status]}
       </p>
+      {state.status === 'done' && state.warning && (
+        <p className="warning">{warningText[state.warning]}</p>
+      )}
       {(state.status === 'streaming' || state.status === 'done') && (
         <p className="summary">{state.text}</p>
       )}

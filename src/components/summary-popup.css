@@ -72,6 +72,15 @@ progress {
   margin-top: 12px;
   accent-color: #534ab7;
 }
+.warning {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #ef9f27;
+  border-radius: 6px;
+  background: #faeeda;
+  color: #633806;
+  font-size: 13px;
+}
 @media (prefers-color-scheme: dark) {
   .popup {
     border-color: #3f3f46;
@@ -83,5 +92,10 @@ progress {
   }
   button:hover {
     background: #27272a;
+  }
+  .warning {
+    border-color: #ba7517;
+    background: #412402;
+    color: #fac775;
   }
 }
