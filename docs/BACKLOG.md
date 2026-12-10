@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-10.
 
 ## Work queue
 
-Next: M2, starting with the context menu (C-01). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: M2, C-02 to C-05. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -39,7 +39,7 @@ Next: M2, starting with the context menu (C-01). Findings so far: [research/2026
 
 | ID   | Task                                                 | Priority | Status | Notes                                                                                                                                                          |
 | ---- | ---------------------------------------------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C-01 | Context menu Summarize (F05)                         | P1       | To do  |                                                                                                                                                                |
+| C-01 | Context menu Summarize (F05)                         | P1       | Done   | 2026-12-10. Selection menu item injects the same script as Alt+S; no new permission. Not yet run in Chrome.                                                    |
 | C-02 | Toolbar: full-page Readability extraction (F06/F07)  | P1       | To do  | Cloned document; Reddit fixture.                                                                                                                               |
 | C-03 | Short, Key points, Detailed modes (F08)              | P1       | To do  | Owner wants a format setting (bullets, one short sentence, others). Chrome types: `tldr`, `key-points`, `headline`, `teaser` (D17).                            |
 | C-04 | Copy and regenerate (F09)                            | P1       | To do  |                                                                                                                                                                |

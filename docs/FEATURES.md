@@ -10,7 +10,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F02 | Floating TL;DR button near selection           | M1        | Partial |
 | F03 | Keyboard shortcut                              | M1        | Partial |
 | F04 | In-page summary popup                          | M1        | Partial |
-| F05 | Context menu Summarize                         | M2        | Planned |
+| F05 | Context menu Summarize                         | M2        | Partial |
 | F06 | Toolbar icon summarizes the current article    | M2        | Planned |
 | F07 | Full article extraction                        | M2        | Planned |
 | F08 | Short, Key points and Detailed modes           | M2        | Planned |
@@ -77,3 +77,10 @@ Entry template, newest last:
 - **Code:** `src/entrypoints/selection.content.ts`, `src/components/floating-button.css`, `src/entrypoints/background.ts` (site menu, script registration), `src/lib/site-access.ts`, `wxt.config.ts` (permissions).
 - **Limits:** only on sites the user allows, one at a time (D18, D21). Hides when the page scrolls. The menu checkbox follows the last focused window. Does not run on `chrome://` pages, the Chrome Web Store or local files.
 - **Verified by:** unit tests for site patterns; service worker smoke test in headless Chromium (menu created, script registration accepted); owner run in Chrome: allowing a site and summarizing from the button work.
+
+### F05: Context menu Summarize (2026-12-10, C-01)
+
+- **Behavior:** select text, right-click and choose **Summarize with TLDR Anywhere**. The summary opens in the in-page popup (F04), as with Alt+S. Works on any page, with no site access needed.
+- **Code:** `src/entrypoints/background.ts` (menu item, injection shared with Alt+S), `src/entrypoints/summarize.content.ts`.
+- **Limits:** does not run on `chrome://` pages or the Chrome Web Store. Selections inside iframes are not read: the script runs in the top frame only, as with Alt+S.
+- **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome.
