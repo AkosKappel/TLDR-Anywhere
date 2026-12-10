@@ -2,6 +2,7 @@
 // the content script (D15): the API exists in window contexts only.
 import type {
   EngineAvailability,
+  SummarizeOptions,
   Summarizer,
   SummaryMode,
   SummaryRequest,
@@ -23,9 +24,13 @@ interface NativeSummarizerOptions {
   expectedInputLanguages: string[];
   outputLanguage: string;
 }
+interface NativeCreateOptions extends NativeSummarizerOptions {
+  signal?: AbortSignal;
+  monitor?: (monitor: EventTarget) => void;
+}
 interface NativeSummarizerStatic {
   availability(options: NativeSummarizerOptions): Promise<string>;
-  create(options: NativeSummarizerOptions): Promise<NativeSummarizer>;
+  create(options: NativeCreateOptions): Promise<NativeSummarizer>;
 }
 declare global {
   var Summarizer: NativeSummarizerStatic | undefined;
@@ -71,7 +76,8 @@ export function createChromeSummarizer(): Summarizer {
       return 'unavailable';
     },
 
-    async summarize(request: SummaryRequest, signal?: AbortSignal) {
+    async summarize(request: SummaryRequest, options: SummarizeOptions = {}) {
+      const { signal, onDownloadProgress } = options;
       const api = globalThis.Summarizer;
       if (!api) throw new Error('The Chrome Summarizer API is not available.');
       const start = performance.now();
@@ -79,7 +85,17 @@ export function createChromeSummarizer(): Summarizer {
       let session = sessions.get(key);
       if (!session) {
         // Creating may start the model download, which needs a user gesture.
-        session = api.create(nativeOptions(request.mode, request.language));
+        session = api.create({
+          ...nativeOptions(request.mode, request.language),
+          signal,
+          // Chrome reports `loaded` as a fraction from 0 to 1.
+          monitor: (monitor) =>
+            monitor.addEventListener('downloadprogress', (event) => {
+              if ('loaded' in event && typeof event.loaded === 'number') {
+                onDownloadProgress?.(event.loaded);
+              }
+            }),
+        });
         sessions.set(key, session);
         void session.catch(() => sessions.delete(key));
       }

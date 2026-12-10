@@ -5,11 +5,17 @@ import { placePopup, type Box } from '@/lib/ui/place-popup';
 
 export type PopupState =
   | { status: 'loading' }
+  | { status: 'setup'; onDownload: () => void }
+  | { status: 'downloading'; progress: number }
+  | { status: 'unavailable' }
   | { status: 'done'; text: string }
-  | { status: 'error'; message: string };
+  | { status: 'error'; message: string; onRetry?: () => void };
 
 const statusText = {
   loading: 'Summarizing the selected text…',
+  setup: 'One-time setup needed.',
+  downloading: 'Downloading the AI model…',
+  unavailable: 'Not available on this device.',
   done: 'Summary ready.',
   error: 'Could not summarize.',
 };
@@ -39,8 +45,17 @@ export function SummaryPopup(props: {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
+    // Clicks inside the shadow root reach the page retargeted to its host,
+    // so check the composed path to tell inside from outside.
+    const onPointer = (event: PointerEvent) => {
+      if (ref.current && !event.composedPath().includes(ref.current)) onClose();
+    };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointer, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointer, true);
+    };
   }, [onClose]);
 
   // Re-place whenever the popup's size changes (loading text to summary).
@@ -80,7 +95,37 @@ export function SummaryPopup(props: {
         {statusText[state.status]}
       </p>
       {state.status === 'done' && <p className="summary">{state.text}</p>}
-      {state.status === 'error' && <p className="summary">{state.message}</p>}
+      {state.status === 'setup' && (
+        <>
+          <p className="summary">
+            Summaries run on your device. Chrome needs to download its AI model
+            once (about 4 GB).
+          </p>
+          <button type="button" className="action" onClick={state.onDownload}>
+            Download model
+          </button>
+        </>
+      )}
+      {state.status === 'downloading' && (
+        <progress aria-label="Model download" max={1} value={state.progress} />
+      )}
+      {state.status === 'unavailable' && (
+        <p className="summary">
+          TLDR Anywhere needs desktop Chrome with built-in AI: 16 GB of RAM and
+          4 CPU cores, or a GPU with more than 4 GB of memory, plus 22 GB of
+          free disk space.
+        </p>
+      )}
+      {state.status === 'error' && (
+        <>
+          <p className="summary">{state.message}</p>
+          {state.onRetry && (
+            <button type="button" className="action" onClick={state.onRetry}>
+              Try again
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 }

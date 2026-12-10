@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: states (M-06), the grounding check (M-07) and messaging (M-02). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: the grounding check (M-07) and messaging (M-02). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -32,19 +32,20 @@ Next: states (M-06), the grounding check (M-07) and messaging (M-02). Findings s
 | M-03 | Floating TL;DR button near selection (F02)                 | P0       | To do  | Only on sites the user allows (D18, optional host permissions). Capture text before click collapses selection.                                                                                                                                                |
 | M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | Done   | 2026-12-10. Alt+S injects `summarize.content.ts` under `activeTab`; summary in the console until M-05. Conflicts not checked.                                                                                                                                 |
 | M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | Done   | 2026-12-10. `SummaryPopup.tsx` in a WXT shadow root, plain CSS (D19). Escape, focus in and back, `role=status`. Owner saw it work in dark mode; Escape, flip above and replace not yet checked. No browser test: Playwright cannot press extension shortcuts. |
-| M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | To do  | F09/F10 MVP part.                                                                                                                                                                                                                                             |
+| M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | Done   | 2026-12-10. Setup with Download model button, progress bar, unsupported state, mapped errors with Try again, click-outside dismiss, close aborts. Setup and unsupported states not checked manually (model installed, supported hardware).                    |
 | M-07 | Grounding check and warning for embedded instructions      | P0       | To do  | D16. Fixture: embedded-instruction.                                                                                                                                                                                                                           |
 
 ## M2: Core extension
 
-| ID   | Task                                                | Priority | Status | Notes                                                                                                                               |
-| ---- | --------------------------------------------------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| C-01 | Context menu Summarize (F05)                        | P1       | To do  |                                                                                                                                     |
-| C-02 | Toolbar: full-page Readability extraction (F06/F07) | P1       | To do  | Cloned document; Reddit fixture.                                                                                                    |
-| C-03 | Short, Key points, Detailed modes (F08)             | P1       | To do  | Owner wants a format setting (bullets, one short sentence, others). Chrome types: `tldr`, `key-points`, `headline`, `teaser` (D17). |
-| C-04 | Copy and regenerate (F09)                           | P1       | To do  |                                                                                                                                     |
-| C-05 | Theme and local preferences (F11)                   | P1       | To do  | Includes the format setting from C-03.                                                                                              |
-| C-06 | Movable summary panel (drag to reposition)          | P1       | Idea   | Owner request 2026-12-10. Keyboard alternative needed.                                                                              |
+| ID   | Task                                                 | Priority | Status | Notes                                                                                                                               |
+| ---- | ---------------------------------------------------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| C-01 | Context menu Summarize (F05)                         | P1       | To do  |                                                                                                                                     |
+| C-02 | Toolbar: full-page Readability extraction (F06/F07)  | P1       | To do  | Cloned document; Reddit fixture.                                                                                                    |
+| C-03 | Short, Key points, Detailed modes (F08)              | P1       | To do  | Owner wants a format setting (bullets, one short sentence, others). Chrome types: `tldr`, `key-points`, `headline`, `teaser` (D17). |
+| C-04 | Copy and regenerate (F09)                            | P1       | To do  |                                                                                                                                     |
+| C-05 | Theme and local preferences (F11)                    | P1       | To do  | Includes the format setting from C-03.                                                                                              |
+| C-06 | Movable summary panel (drag to reposition)           | P1       | Idea   | Owner request 2026-12-10. Keyboard alternative needed.                                                                              |
+| C-07 | Stream the summary into the popup as it is generated | P1       | Idea   | Owner request 2026-12-10. Chrome `summarizeStreaming()`; contract needs a streaming option.                                         |
 
 ## M3: Advanced AI and polish
 

@@ -8,9 +8,11 @@ function stubApi(state = 'available') {
   const session = { summarize, destroy: vi.fn<() => void>() };
   const api = {
     availability: vi.fn<() => Promise<string>>(async () => state),
-    create: vi.fn<(options: object) => Promise<typeof session>>(
-      async () => session,
-    ),
+    create: vi.fn<
+      (options: {
+        monitor?: (m: EventTarget) => void;
+      }) => Promise<typeof session>
+    >(async () => session),
   };
   vi.stubGlobal('Summarizer', api);
   return { api, summarize };
@@ -64,7 +66,7 @@ describe('createChromeSummarizer', () => {
     await engine.summarize({ text: 'one', mode: 'short' });
     const result = await engine.summarize(
       { text: 'two', mode: 'short' },
-      signal,
+      { signal },
     );
     expect(api.create).toHaveBeenCalledTimes(1);
     expect(summarize).toHaveBeenLastCalledWith('two', { signal });
@@ -83,5 +85,26 @@ describe('createChromeSummarizer', () => {
     ).rejects.toThrow('user gesture');
     await engine.summarize({ text: 'a', mode: 'short' });
     expect(api.create).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports model download progress while creating a session', async () => {
+    const { api } = stubApi();
+    api.create.mockImplementationOnce(async (options) => {
+      const monitor = new EventTarget();
+      options.monitor?.(monitor);
+      monitor.dispatchEvent(
+        Object.assign(new Event('downloadprogress'), { loaded: 0.5 }),
+      );
+      return {
+        summarize: vi.fn<(text: string) => Promise<string>>(async () => 'done'),
+        destroy: vi.fn<() => void>(),
+      };
+    });
+    const progress: number[] = [];
+    await createChromeSummarizer().summarize(
+      { text: 'a', mode: 'short' },
+      { onDownloadProgress: (fraction) => progress.push(fraction) },
+    );
+    expect(progress).toEqual([0.5]);
   });
 });

@@ -127,7 +127,10 @@ interface Summarizer {
   availability(): Promise<'ready' | 'setup-required' | 'unavailable'>;
   summarize(
     request: SummaryRequest,
-    signal?: AbortSignal,
+    options?: {
+      signal?: AbortSignal;
+      onDownloadProgress?: (fraction: number) => void;
+    },
   ): Promise<SummaryResult>;
 }
 ```

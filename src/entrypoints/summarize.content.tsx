@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { SummaryPopup, type PopupState } from '@/components/SummaryPopup';
 import popupCss from '@/components/summary-popup.css?inline';
 import { createChromeSummarizer } from '@/lib/ai/chrome-summarizer';
+import { describeError } from '@/lib/ai/errors';
 import type { Summarizer } from '@/lib/ai/types';
 import { normalizeText } from '@/lib/extraction/normalize';
 
@@ -29,6 +30,8 @@ export default defineContentScript({
 
     globalThis.tldrClosePopup?.();
     let open = true;
+    // Closing the popup cancels the request (and a model download in progress).
+    const controller = new AbortController();
     const ui = await createShadowRootUi(ctx, {
       name: 'tldr-anywhere-popup',
       position: 'inline',
@@ -37,6 +40,7 @@ export default defineContentScript({
       onMount: (container) => createRoot(container),
       onRemove: (root) => {
         open = false;
+        controller.abort();
         root?.unmount();
       },
     });
@@ -53,15 +57,44 @@ export default defineContentScript({
     render({ status: 'loading' });
 
     const engine = (globalThis.tldrEngine ??= createChromeSummarizer());
-    try {
-      const result = await engine.summarize({ text, mode: 'short' });
-      render({ status: 'done', text: result.text });
-    } catch (error) {
-      console.warn('TLDR Anywhere could not summarize.', error);
-      render({
-        status: 'error',
-        message: 'Try again, or select a shorter text.',
-      });
+    const run = async () => {
+      render({ status: 'loading' });
+      try {
+        const result = await engine.summarize(
+          { text, mode: 'short' },
+          {
+            signal: controller.signal,
+            onDownloadProgress: (progress) =>
+              render(
+                progress < 1
+                  ? { status: 'downloading', progress }
+                  : { status: 'loading' },
+              ),
+          },
+        );
+        render({ status: 'done', text: result.text });
+      } catch (error) {
+        if (!open) return;
+        console.warn('TLDR Anywhere could not summarize.', error);
+        const { message, canRetry } = describeError(error);
+        render({
+          status: 'error',
+          message,
+          onRetry: canRetry ? () => void run() : undefined,
+        });
+      }
+    };
+
+    const availability = await engine
+      .availability()
+      .catch(() => 'unavailable' as const);
+    if (availability === 'unavailable') {
+      render({ status: 'unavailable' });
+    } else if (availability === 'setup-required') {
+      // Starting the download needs a user gesture: the button click.
+      render({ status: 'setup', onDownload: () => void run() });
+    } else {
+      await run();
     }
   },
 });

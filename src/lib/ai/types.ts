@@ -16,10 +16,16 @@ export interface SummaryResult {
 
 export type EngineAvailability = 'ready' | 'setup-required' | 'unavailable';
 
+export interface SummarizeOptions {
+  signal?: AbortSignal;
+  // Model download progress from 0 to 1, when summarizing starts a download.
+  onDownloadProgress?: (fraction: number) => void;
+}
+
 export interface Summarizer {
   availability(): Promise<EngineAvailability>;
   summarize(
     request: SummaryRequest,
-    signal?: AbortSignal,
+    options?: SummarizeOptions,
   ): Promise<SummaryResult>;
 }

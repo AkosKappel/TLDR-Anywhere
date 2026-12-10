@@ -15,7 +15,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F07 | Full article extraction                        | M2        | Planned |
 | F08 | Short, Key points and Detailed modes           | M2        | Planned |
 | F09 | Copy, regenerate and dismiss                   | M1/M2     | Planned |
-| F10 | Loading, model setup, progress and errors      | M1/M2     | Planned |
+| F10 | Loading, model setup, progress and errors      | M1/M2     | Partial |
 | F11 | Light/dark mode and preferences                | M2        | Planned |
 | F12 | Long-text chunking and hierarchical summaries  | M3        | Planned |
 | F13 | Local inference optimization and model caching | M3        | Planned |
@@ -29,7 +29,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 
 - **Behavior:** select text on a page and press Alt+S (change it at `chrome://extensions/shortcuts`). A Short summary appears in the in-page popup (F04).
 - **Code:** `src/entrypoints/background.ts` (command, injection), `src/entrypoints/summarize.content.tsx` (selection, engine call), `wxt.config.ts` (permissions, command).
-- **Limits:** no loading or error UI (M-06). Does not run on `chrome://` pages or the Chrome Web Store. Needs the Chrome Summarizer API to be ready; it does not start the model download yet. Alt+S conflicts with other extensions or sites are not checked.
+- **Limits:** does not run on `chrome://` pages or the Chrome Web Store. Alt+S conflicts with other extensions or sites are not checked.
 - **Verified by:** owner run in Chrome 158 on Windows: a Wikipedia paragraph about nuclear chain reactions summarized faithfully in 8.7 s. Empty selection and `chrome://` pages not checked yet.
 
 <!--
@@ -47,5 +47,12 @@ Entry template, newest last:
 
 - **Behavior:** after the shortcut, a TL;DR panel opens below the selection (above it near the bottom of the window), shows "Summarizing…", then the summary. Escape or × closes it and returns focus. A new shortcut press replaces the open panel. Follows the system dark mode.
 - **Code:** `src/components/SummaryPopup.tsx`, `src/components/summary-popup.css`, `src/lib/ui/place-popup.ts`, `src/entrypoints/summarize.content.tsx`.
-- **Limits:** the panel cannot be moved (C-06). Errors show one generic message (M-06). Fixed position: it stays in place when the page scrolls.
+- **Limits:** the panel cannot be moved (C-06). The summary appears all at once, not streamed (C-07). Fixed position: it stays in place when the page scrolls.
 - **Verified by:** unit tests for placement; owner run in Chrome 158 on a Wikipedia page in dark mode (summary shown below the selection). Escape, ×, flipping above and replacing not yet checked manually.
+
+### F10: Setup, progress and errors, MVP part (2026-12-10, M-06)
+
+- **Behavior:** if Chrome still needs its AI model, the popup explains the one-time download (about 4 GB) and offers **Download model**, then shows a progress bar. Unsupported devices get the hardware requirements. Errors say what to do (shorter selection, English text, another page) and offer **Try again** when it can help. Clicking outside, Escape or × closes the popup and cancels the request or download.
+- **Code:** `src/entrypoints/summarize.content.tsx`, `src/components/SummaryPopup.tsx`, `src/lib/ai/errors.ts`, `src/lib/ai/chrome-summarizer.ts` (download progress).
+- **Limits:** no long-text chunking yet (A-01), so long selections fail with "too long". Model state is not shown outside the popup.
+- **Verified by:** unit tests for error mapping and download progress; owner run in Chrome 158: summary, click-outside dismiss, too-long selection and cancel during loading. Setup, download and unsupported states not checked manually.
