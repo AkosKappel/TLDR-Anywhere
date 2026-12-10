@@ -16,6 +16,7 @@ import { chooseLanguage, unsupportedMessage } from '@/lib/ai/language';
 import type { Summarizer, SummaryMode } from '@/lib/ai/types';
 import type { Box } from '@/lib/ui/place-popup';
 import { getPreferences, setPreferences } from '@/lib/preferences';
+import { cacheKey, getCached, putCached } from '@/lib/summary-cache';
 
 declare global {
   // Shared by every content script of the extension in this document: the
@@ -109,7 +110,8 @@ export async function showSummary(
   render({ status: 'loading' });
 
   const engine = (globalThis.tldrEngine ??= createChromeSummarizer());
-  const run = async () => {
+  // Regenerate passes fresh: it skips the saved summary and replaces it.
+  const run = async (fresh = false) => {
     current?.abort();
     const controller = new AbortController();
     current = controller;
@@ -119,6 +121,23 @@ export async function showSummary(
       if (!stale()) render(state);
     };
     show({ status: 'loading' });
+    const done = (summary: string) =>
+      show({
+        status: 'done',
+        text: summary,
+        warning: checkGrounding(text, summary, language),
+        onRegenerate: () => void run(true),
+      });
+    // A cache failure only means summarizing again.
+    const key = popup.preferences.cache
+      ? await cacheKey(text, mode, language).catch(() => undefined)
+      : undefined;
+    const saved =
+      key && !fresh ? await getCached(key).catch(() => undefined) : undefined;
+    if (saved !== undefined) {
+      done(saved);
+      return;
+    }
     try {
       const result = await engine.summarize(
         { text, mode, language },
@@ -134,12 +153,8 @@ export async function showSummary(
           onPart: (part, total) => show({ status: 'loading', part, total }),
         },
       );
-      show({
-        status: 'done',
-        text: result.text,
-        warning: checkGrounding(text, result.text, language),
-        onRegenerate: () => void run(),
-      });
+      if (key) putCached(key, result.text).catch(() => {});
+      done(result.text);
     } catch (error) {
       if (stale()) return;
       // Name and message as text: the extension error page prints a

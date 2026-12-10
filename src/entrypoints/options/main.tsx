@@ -9,6 +9,7 @@ import {
   type Preferences,
   type Theme,
 } from '@/lib/preferences';
+import { clearCache, countCached } from '@/lib/summary-cache';
 import '@/styles.css';
 
 const modeOptions: [SummaryMode, string][] = [
@@ -27,10 +28,21 @@ const themeOptions: [Theme, string][] = [
 function Options() {
   const [preferences, setState] = useState<Preferences>();
   const [saved, setSaved] = useState('');
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     void getPreferences().then(setState);
+    void countCached().then(setCount);
   }, []);
+
+  const clear = () =>
+    clearCache().then(
+      () => {
+        setCount(0);
+        setSaved('Saved summaries deleted.');
+      },
+      () => setSaved('Could not delete. Try again.'),
+    );
 
   if (!preferences) return null;
 
@@ -79,6 +91,35 @@ function Options() {
             {label}
           </label>
         ))}
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="font-semibold">Saved summaries</legend>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={preferences.cache}
+            onChange={(event) => {
+              change({ cache: event.target.checked });
+              // Turning it off also deletes what was saved.
+              if (!event.target.checked) void clear();
+            }}
+          />
+          Remember summaries on this device
+        </label>
+        <span className="block text-zinc-600 dark:text-zinc-400">
+          Summarizing the same text again then shows the saved summary at once.
+          Up to 50 summaries are kept in this browser only. The page text is not
+          saved, but summaries can contain private details from it.
+        </span>
+        <button
+          type="button"
+          className="rounded border border-zinc-300 px-3 py-1 disabled:opacity-50 dark:border-zinc-700"
+          disabled={count === 0}
+          onClick={() => void clear()}
+        >
+          Delete saved summaries ({count})
+        </button>
       </fieldset>
 
       <p role="status" className="text-zinc-600 dark:text-zinc-400">

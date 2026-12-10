@@ -20,7 +20,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F12 | Long-text chunking and hierarchical summaries  | M3        | Partial |
 | F13 | Local inference optimization and model caching | M3        | Planned |
 | F14 | Multilingual support where validated           | M3        | Partial |
-| F15 | Repeated-summary caching                       | M3        | Planned |
+| F15 | Repeated-summary caching                       | M3        | Partial |
 | F16 | Model quality and performance evaluation       | All       | Planned |
 
 ## Shipped
@@ -126,3 +126,10 @@ Entry template, newest last:
 - **Code:** `src/lib/ai/language.ts` (choice and message), `src/lib/ui/show-summary.tsx` (detection with `chrome.i18n.detectLanguage`), `src/lib/ai/grounding.ts` (Japanese gets only the instruction check).
 - **Limits:** the language list comes from Chrome's docs, not from a run: no language other than English has been summarized in Chrome yet, so quality is unknown ("where validated" in SPEC is still open). The instruction check only knows English phrases. Japanese summaries get no word-overlap check. A language Chrome has not installed may start a download; on a device without it, the popup says Chrome cannot summarize this language yet.
 - **Verified by:** unit tests for the language choice, the message and the Japanese grounding case. Not run in Chrome.
+
+### F15: Saved summaries, opt-in (2026-12-10, A-04)
+
+- **Behavior:** on the options page, "Remember summaries on this device" (off by default). When on, summarizing the same text in the same mode again shows the saved summary at once; Regenerate makes a new one and saves it instead. Up to 50 summaries, newest kept. "Delete saved summaries (n)" deletes them all, and so does turning the setting off.
+- **Code:** `src/lib/summary-cache.ts`, `src/lib/ui/show-summary.tsx`, `src/entrypoints/options/main.tsx` (D27).
+- **Limits:** the popup does not say a summary came from the cache. Not available on `http://` pages (no `crypto.subtle`). A changed mode mapping still shows older saved summaries until they are deleted or regenerated.
+- **Verified by:** unit tests with WXT's fake storage (hashed keys, no source text in storage, replace, the 50-entry limit, delete, malformed data) and preference parsing. Not run in Chrome.

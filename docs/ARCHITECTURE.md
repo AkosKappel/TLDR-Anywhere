@@ -11,7 +11,7 @@ src/
     summarize.content.ts runtime-injected on Alt+S or Summarize menu: current selection to summary popup (D18)
     article.content.ts   runtime-injected on toolbar click: main article to summary popup (F06, D22)
     selection.content.ts registered for allowed sites: floating TL;DR button (F02, D21)
-    options/             options page: summary mode and theme (F11, D23)
+    options/             options page: summary mode, theme and saved summaries (F11, F15, D23, D27)
     eval/                unlisted eval.html: runs the evaluation set on the real engine (A-05, D25)
   components/
     SummaryPopup.tsx     in-page popup (F04), mounted in a WXT shadow root
@@ -30,7 +30,8 @@ src/
     ui/place-popup.ts    keeps the popup and button near the selection and inside the viewport
     ui/show-summary.tsx  runs the engine in the page and drives the popup (D15)
     site-access.ts       match pattern for one site's optional host permission
-    preferences.ts       mode and theme in chrome.storage.local (D23)
+    preferences.ts       mode, theme and cache setting in chrome.storage.local (D23)
+    summary-cache.ts     opt-in saved summaries, keyed by a hash of the text (D27)
   styles.css             Tailwind entry
 public/icon/             16, 32, 48 and 128 px PNGs; WXT adds them to the manifest
 assets/icon.svg          icon source (D20)

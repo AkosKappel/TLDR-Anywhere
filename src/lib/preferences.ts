@@ -9,6 +9,8 @@ export interface Preferences {
   // The mode a popup opens in. Choosing a mode in the popup updates it.
   mode: SummaryMode;
   theme: Theme;
+  // Remember finished summaries on this device (F15, D27). Off by default.
+  cache: boolean;
 }
 
 export const modes: SummaryMode[] = [
@@ -19,7 +21,7 @@ export const modes: SummaryMode[] = [
 ];
 export const themes: Theme[] = ['system', 'light', 'dark'];
 
-const defaults: Preferences = { mode: 'short', theme: 'system' };
+const defaults: Preferences = { mode: 'short', theme: 'system', cache: false };
 
 const item = storage.defineItem<unknown>('local:preferences');
 
@@ -30,6 +32,7 @@ export function parsePreferences(raw: unknown): Preferences {
   return {
     mode: modes.find((mode) => mode === value.mode) ?? defaults.mode,
     theme: themes.find((theme) => theme === value.theme) ?? defaults.theme,
+    cache: typeof value.cache === 'boolean' ? value.cache : defaults.cache,
   };
 }
 

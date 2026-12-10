@@ -34,6 +34,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D24 | Long text: split to the input quota, key points per part, then summary   | Proposed  | 2026-12-10 |
 | D25 | Evaluation: synthetic set, automatic term checks, harness page in Chrome | Proposed  | 2026-12-10 |
 | D26 | Languages: detect with `chrome.i18n`, summarize in the text's language   | Proposed  | 2026-12-10 |
+| D27 | Summary cache: opt-in, 50 entries, hashed keys, no source text           | Proposed  | 2026-12-10 |
 
 ## Log
 
@@ -113,3 +114,7 @@ The set is 26 synthetic texts in `src/lib/ai/fixtures.ts`: news, a study abstrac
 ### 2026-12-10: D26, summary language (A-03)
 
 SPEC section 3 asks for the source language when supported and a clear message otherwise. Chrome's Summarizer API docs (updated 2025-07-30) list English, Japanese, Spanish, German and French for input and output. The text's language comes from `chrome.i18n.detectLanguage` (Chrome's CLD): it runs locally, needs no permission and no model download. The top language, without its region, is passed as both input and output language; an unreliable result falls back to English, the earlier behavior, so short selections are not refused. A reliable unsupported language gets a message naming the supported ones. Alternatives: Chrome's built-in `LanguageDetector` API, rejected because it needs its own model download and user activation; summarizing every language into English, rejected because SPEC prefers the source language and the docs do not say other inputs work; the browser UI language as output, not chosen because readers selecting French text likely read French. `availability()` now takes the language, since language support can differ by device. Not validated in Chrome for any language but English.
+
+### 2026-12-10: D27, summary cache (A-04)
+
+SPEC section 8 allows a summary cache only if it is opt-in, bounded and clearable, and avoids storing the source. The options page has "Remember summaries on this device", off by default. When on, a finished summary is saved in `chrome.storage.local` under a SHA-256 hash of mode, language and text, so the same text in the same mode shows the saved summary at once. The text itself is never stored; the summary is, and the options page says it can contain private details. The newest 50 summaries are kept. The options page shows the count and has a delete button, and turning the setting off deletes everything. Regenerate skips the saved summary and replaces it. Alternatives: caching in memory per tab only, rejected because the engine's session cache already covers the same page and the gain is across visits; a time limit, not added since 50 entries already bound it; storing a source excerpt to show what was cached, rejected as raw text persistence. `crypto.subtle` needs a secure context, so on `http://` pages nothing is cached. Two tabs saving at the same moment can drop one entry; acceptable for a cache.

@@ -11,6 +11,7 @@ A lightweight Chrome extension that summarizes selected text and articles in pla
 - Summarize highlighted text from a floating TL;DR button, a keyboard shortcut or the context menu
 - Summarize the main article of a page from the toolbar icon
 - One sentence, Short, Key points and Detailed modes, and an options page for the default mode and theme
+- Optional saved summaries on your device, off by default and deletable
 - Summaries in the language of the text: English, Spanish, Japanese, German and French
 - Local inference with the Chrome Summarizer API (Gemini Nano); needs desktop Chrome on supported hardware
 
