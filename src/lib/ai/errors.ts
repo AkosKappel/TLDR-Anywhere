@@ -10,8 +10,7 @@ export function describeError(error: unknown): UserError {
   switch (name) {
     case 'QuotaExceededError':
       return {
-        message:
-          'The selection is too long. Select a shorter part and try again.',
+        message: 'The text is too long. Select a shorter part and try again.',
         canRetry: false,
       };
     case 'NotSupportedError':

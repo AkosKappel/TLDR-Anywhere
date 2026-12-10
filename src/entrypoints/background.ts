@@ -36,14 +36,17 @@ async function updateSiteMenu() {
   await browser.contextMenus.update(siteMenuId, { checked });
 }
 
-// The shortcut or menu click grants activeTab for the tab, then the summarize
-// content script is injected there (D18). Fails on pages extensions cannot
+// The shortcut, menu click or toolbar click grants activeTab for the tab, then
+// a content script is injected there (D18). Fails on pages extensions cannot
 // script (chrome://, the Web Store).
-function summarizeInTab(tabId: number) {
+function injectInTab(
+  tabId: number,
+  script: 'summarize' | 'article' = 'summarize',
+) {
   browser.scripting
     .executeScript({
       target: { tabId },
-      files: ['/content-scripts/summarize.js'],
+      files: [`/content-scripts/${script}.js`],
     })
     .catch((error: unknown) =>
       console.warn('TLDR Anywhere cannot run on this page.', error),
@@ -75,7 +78,7 @@ export default defineBackground(() => {
   browser.contextMenus.onClicked.addListener((info, tab) => {
     if (info.menuItemId === summarizeMenuId) {
       // The page keeps its selection, so the script reads it as Alt+S does.
-      if (tab?.id !== undefined) summarizeInTab(tab.id);
+      if (tab?.id !== undefined) injectInTab(tab.id);
       return;
     }
     if (info.menuItemId !== siteMenuId) return;
@@ -120,6 +123,11 @@ export default defineBackground(() => {
 
   browser.commands.onCommand.addListener((command, tab) => {
     if (command === 'summarize-selection' && tab?.id !== undefined)
-      summarizeInTab(tab.id);
+      injectInTab(tab.id);
+  });
+
+  // The toolbar icon summarizes the page's main article (F06).
+  browser.action.onClicked.addListener((tab) => {
+    if (tab.id !== undefined) injectInTab(tab.id, 'article');
   });
 });

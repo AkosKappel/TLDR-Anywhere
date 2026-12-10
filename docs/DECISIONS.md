@@ -29,6 +29,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D19 | In-page UI uses plain CSS in px inside the shadow root, not Tailwind    | Adopted   | 2026-12-10 |
 | D20 | Icon: concept A \"Condense\", purple square, many lines become one      | Confirmed | 2026-12-10 |
 | D21 | Floating button allowed per site from the toolbar icon's menu           | Proposed  | 2026-12-10 |
+| D22 | Article extraction: Readability on a clone, plain text, 50-word minimum | Proposed  | 2026-12-10 |
 
 ## Log
 
@@ -84,3 +85,7 @@ Word overlap alone cannot catch the attack D16 targets: the injected output "ALL
 ### 2026-12-10: D21, allowing the floating button on a site (M-03)
 
 D18 needs a user gesture in an extension context to request a site's optional host permission; content scripts cannot request permissions. The toggle is a checkbox, "Show TL;DR button on this site", in the toolbar icon's right-click menu (`contextMenus`, `action` context). Granting registers one dynamic content script (`scripting.registerContentScripts`) for every allowed site and injects it into the current tab at once; removing the permission, here or on the `chrome://extensions` site access page, re-registers without that site. Alternatives: a toolbar popup with the toggle, rejected because the toolbar click is reserved for full-page summaries (C-02); an options page with a site list, more UI than one toggle needs for now. The menu is less discoverable; revisit with C-05 (preferences). M-02 (typed messaging) is folded in: the engine runs in the content script (D15) and nothing passes messages yet. Typed messages land with the first feature that needs them.
+
+### 2026-12-10: D22, full-page article extraction (C-02)
+
+The toolbar icon injects `article.content.ts`, which runs `@mozilla/readability` 0.6.0 on a clone of the page (SPEC section 7) and summarizes the article's text. Readability's own `textContent` runs paragraphs together when the HTML has no whitespace between tags, so the parsed element is kept (`serializer`) and a paragraph break is added after each block before reading its text; the HTML is never rendered. "No article" means Readability found nothing or fewer than 50 words; the popup then suggests selecting text. Alternatives: `isProbablyReaderable()` as a pre-check, not used because it is a second heuristic that can disagree with `parse()`, and checking the parse result is enough; a site-specific Reddit extractor, not needed while generic extraction works on the fixture (SPEC: targeted extraction only when generic fails). Tests use jsdom, which Readability's own tests use, rather than happy-dom.

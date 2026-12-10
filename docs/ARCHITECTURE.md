@@ -7,8 +7,9 @@ How the extension is built today. The target design is in [SPEC.md](SPEC.md) sec
 ```text
 src/
   entrypoints/
-    background.ts        service worker: Alt+S and context menu injection, site menu, selection script registration
+    background.ts        service worker: Alt+S, context menu and toolbar injection, site menu, selection script registration
     summarize.content.ts runtime-injected on Alt+S or Summarize menu: current selection to summary popup (D18)
+    article.content.ts   runtime-injected on toolbar click: main article to summary popup (F06, D22)
     selection.content.ts registered for allowed sites: floating TL;DR button (F02, D21)
   components/
     SummaryPopup.tsx     in-page popup (F04), mounted in a WXT shadow root
@@ -20,7 +21,7 @@ src/
     ai/grounding.ts      warns when a summary may follow embedded instructions (D16)
     ai/errors.ts         maps API errors to short user messages and retry
     ai/fixtures.ts       synthetic test texts with key facts (from the M0 spike)
-    extraction/          text normalization (selection and Readability later)
+    extraction/          text normalization; article.ts: Readability on a cloned document (D22)
     ui/place-popup.ts    keeps the popup and button near the selection and inside the viewport
     ui/show-summary.tsx  runs the engine in the page and drives the popup (D15)
     site-access.ts       match pattern for one site's optional host permission
@@ -39,7 +40,7 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 - Manifest V3, Chrome desktop.
 - Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18); `contextMenus` for the site toggle in the toolbar icon's menu (D21) and the Summarize item on selected text (F05).
 - Host permissions: none at install. `optional_host_permissions` covers `http` and `https`; the user grants one site at a time (D21). Both content scripts use WXT `registration: 'runtime'` without `matches`, so neither is in the manifest: the background registers `selection.js` for the granted sites.
-- Action: a toolbar icon with no popup, so it can host the site menu now and the full-page summary later (C-02).
+- Action: a toolbar icon with no popup. A click summarizes the page's article (F06); its right-click menu hosts the site toggle (D21).
 - Messaging: none. Each content script calls the engine itself; they share the session cache and the open popup through globals in the extension's isolated world.
 - Commands: `summarize-selection`, suggested Alt+S.
 - Default extension CSP; no cross-origin isolation. The Transformers.js spike needed `'wasm-unsafe-eval'`, COOP/COEP and a bundled ONNX Runtime; all were removed in S-05 (D14).

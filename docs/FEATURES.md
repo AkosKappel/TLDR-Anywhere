@@ -11,8 +11,8 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F03 | Keyboard shortcut                              | M1        | Partial |
 | F04 | In-page summary popup                          | M1        | Partial |
 | F05 | Context menu Summarize                         | M2        | Partial |
-| F06 | Toolbar icon summarizes the current article    | M2        | Planned |
-| F07 | Full article extraction                        | M2        | Planned |
+| F06 | Toolbar icon summarizes the current article    | M2        | Partial |
+| F07 | Full article extraction                        | M2        | Partial |
 | F08 | Short, Key points and Detailed modes           | M2        | Planned |
 | F09 | Copy, regenerate and dismiss                   | M1/M2     | Planned |
 | F10 | Loading, model setup, progress and errors      | M1/M2     | Partial |
@@ -54,7 +54,7 @@ Entry template, newest last:
 
 - **Behavior:** if Chrome still needs its AI model, the popup explains the one-time download (about 4 GB) and offers **Download model**, then shows a progress bar. Unsupported devices get the hardware requirements. Errors say what to do (shorter selection, English text, another page) and offer **Try again** when it can help. Clicking outside, Escape or × closes the popup and cancels the request; a model download already running continues in Chrome.
 - **Code:** `src/lib/ui/show-summary.tsx`, `src/components/SummaryPopup.tsx`, `src/lib/ai/errors.ts`, `src/lib/ai/chrome-summarizer.ts` (download progress).
-- **Limits:** no long-text chunking yet (A-01), so long selections fail with "too long". Model state is not shown outside the popup.
+- **Limits:** no long-text chunking yet (A-01), so long selections and articles fail with "too long". Model state is not shown outside the popup.
 - **Verified by:** unit tests for error mapping and download progress; owner run in Chrome 158: summary, click-outside dismiss, too-long selection and cancel during loading. Setup, download and unsupported states not checked manually.
 
 ### C-07: Streaming summaries (2026-12-10)
@@ -84,3 +84,10 @@ Entry template, newest last:
 - **Code:** `src/entrypoints/background.ts` (menu item, injection shared with Alt+S), `src/entrypoints/summarize.content.ts`.
 - **Limits:** does not run on `chrome://` pages or the Chrome Web Store. Selections inside iframes are not read: the script runs in the top frame only, as with Alt+S.
 - **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome.
+
+### F06 and F07: Toolbar icon summarizes the article (2026-12-10, C-02)
+
+- **Behavior:** click the toolbar icon. The page's main article (not menus, sidebars, footers or Reddit comments) is summarized in the popup at the top right of the window, whatever is selected. If no article is found, the popup says to select text and use the right-click menu.
+- **Code:** `src/lib/extraction/article.ts` (Readability on a clone, D22), `src/entrypoints/article.content.ts`, `src/entrypoints/background.ts` (toolbar click).
+- **Limits:** no chunking yet (A-01): long articles fail with "The text is too long". The Wikipedia page "Nuclear chain reaction" extracts to 5,376 words, which is likely over Chrome's input limit (not measured). Image captions and "External links" lists are included. Dynamic pages are read as they are at the click.
+- **Verified by:** unit tests on synthetic news and new-Reddit pages (article kept with paragraph breaks; navigation, sidebar, footer and comments dropped; page unchanged; no article gives null). Extraction run on the real Wikipedia page above in jsdom: no navigation or footer text. Real Reddit pages not checked (Reddit refuses scripted fetches). Not yet run in Chrome.
