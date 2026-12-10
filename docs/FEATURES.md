@@ -8,7 +8,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | --- | ---------------------------------------------- | --------- | ------- |
 | F01 | Summarize highlighted text                     | M1        | Planned |
 | F02 | Floating TL;DR button near selection           | M1        | Planned |
-| F03 | Keyboard shortcut                              | M1        | Planned |
+| F03 | Keyboard shortcut                              | M1        | Partial |
 | F04 | In-page summary popup                          | M1        | Planned |
 | F05 | Context menu Summarize                         | M2        | Planned |
 | F06 | Toolbar icon summarizes the current article    | M2        | Planned |
@@ -25,7 +25,12 @@ What the extension does today. A feature appears under **Shipped** only once it 
 
 ## Shipped
 
-None yet.
+### F03: Keyboard shortcut, first slice (2026-12-10, M-04)
+
+- **Behavior:** select text on a page and press Alt+S (change it at `chrome://extensions/shortcuts`). A Short summary appears in the page's DevTools console.
+- **Code:** `src/entrypoints/background.ts` (command, injection), `src/entrypoints/summarize.content.ts` (selection, engine call), `wxt.config.ts` (permissions, command).
+- **Limits:** output only in the console until the popup (M-05). No loading or error UI (M-06). Does not run on `chrome://` pages or the Chrome Web Store. Needs the Chrome Summarizer API to be ready; it does not start the model download yet. Alt+S conflicts with other extensions or sites are not checked.
+- **Verified by:** owner run in Chrome 158 on Windows: a Wikipedia paragraph about nuclear chain reactions summarized faithfully in 8.7 s. Empty selection and `chrome://` pages not checked yet.
 
 <!--
 Entry template, newest last:

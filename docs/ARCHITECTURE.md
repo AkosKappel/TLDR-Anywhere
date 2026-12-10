@@ -7,7 +7,8 @@ How the extension is built today. The target design is in [SPEC.md](SPEC.md) sec
 ```text
 src/
   entrypoints/
-    background.ts        service worker (empty until commands and menus land)
+    background.ts        service worker: Alt+S command injects the summarize script into the tab
+    summarize.content.ts runtime-injected content script: selection to summary (D15, D18)
   lib/
     ai/types.ts          Summarizer contract every engine adapter implements
     ai/chrome-summarizer.ts  Chrome Summarizer API adapter: availability, mode mapping, sessions
@@ -22,8 +23,9 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 ## Manifest
 
 - Manifest V3, Chrome desktop.
-- Permissions: none.
-- Host permissions: none.
+- Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18).
+- Host permissions: none. The content script uses WXT `registration: 'runtime'` without `matches`, so it is not in the manifest.
+- Commands: `summarize-selection`, suggested Alt+S.
 - Default extension CSP; no cross-origin isolation. The Transformers.js spike needed `'wasm-unsafe-eval'`, COOP/COEP and a bundled ONNX Runtime; all were removed in S-05 (D14).
 
 ## AI engine
