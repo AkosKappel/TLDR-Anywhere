@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: the in-page popup (M-05), then states (M-06), the grounding check (M-07) and messaging (M-02). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: icon (R-02, moved up by the owner), then states (M-06), the grounding check (M-07) and messaging (M-02). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -25,25 +25,26 @@ Next: the in-page popup (M-05), then states (M-06), the grounding check (M-07) a
 
 ## M1: Selected-text MVP
 
-| ID   | Task                                                       | Priority | Status | Notes                                                                                                                                                           |
-| ---- | ---------------------------------------------------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M-01 | Engine adapter for the chosen engine                       | P0       | Done   | 2026-12-09. `src/lib/ai/chrome-summarizer.ts`, unit-tested with a stubbed API; not yet run in Chrome (no UI). Fake adapter lands with the UI tests (M-03/M-05). |
-| M-02 | Typed messaging with request IDs and stale-result handling | P0       | To do  |                                                                                                                                                                 |
-| M-03 | Floating TL;DR button near selection (F02)                 | P0       | To do  | Only on sites the user allows (D18, optional host permissions). Capture text before click collapses selection.                                                  |
-| M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | Done   | 2026-12-10. Alt+S injects `summarize.content.ts` under `activeTab`; summary in the console until M-05. Conflicts not checked.                                   |
-| M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | To do  | Escape, focus, ARIA live status.                                                                                                                                |
-| M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | To do  | F09/F10 MVP part.                                                                                                                                               |
-| M-07 | Grounding check and warning for embedded instructions      | P0       | To do  | D16. Fixture: embedded-instruction.                                                                                                                             |
+| ID   | Task                                                       | Priority | Status | Notes                                                                                                                                                                                                                                                         |
+| ---- | ---------------------------------------------------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-01 | Engine adapter for the chosen engine                       | P0       | Done   | 2026-12-09. `src/lib/ai/chrome-summarizer.ts`, unit-tested with a stubbed API; not yet run in Chrome (no UI). Fake adapter lands with the UI tests (M-03/M-05).                                                                                               |
+| M-02 | Typed messaging with request IDs and stale-result handling | P0       | To do  |                                                                                                                                                                                                                                                               |
+| M-03 | Floating TL;DR button near selection (F02)                 | P0       | To do  | Only on sites the user allows (D18, optional host permissions). Capture text before click collapses selection.                                                                                                                                                |
+| M-04 | Shortcut via commands API, Alt+S proposed (F03)            | P0       | Done   | 2026-12-10. Alt+S injects `summarize.content.ts` under `activeTab`; summary in the console until M-05. Conflicts not checked.                                                                                                                                 |
+| M-05 | In-page summary popup in Shadow DOM (F04)                  | P0       | Done   | 2026-12-10. `SummaryPopup.tsx` in a WXT shadow root, plain CSS (D19). Escape, focus in and back, `role=status`. Owner saw it work in dark mode; Escape, flip above and replace not yet checked. No browser test: Playwright cannot press extension shortcuts. |
+| M-06 | Loading, setup/download, error states, retry, dismiss      | P0       | To do  | F09/F10 MVP part.                                                                                                                                                                                                                                             |
+| M-07 | Grounding check and warning for embedded instructions      | P0       | To do  | D16. Fixture: embedded-instruction.                                                                                                                                                                                                                           |
 
 ## M2: Core extension
 
-| ID   | Task                                                | Priority | Status | Notes                            |
-| ---- | --------------------------------------------------- | -------- | ------ | -------------------------------- |
-| C-01 | Context menu Summarize (F05)                        | P1       | To do  |                                  |
-| C-02 | Toolbar: full-page Readability extraction (F06/F07) | P1       | To do  | Cloned document; Reddit fixture. |
-| C-03 | Short, Key points, Detailed modes (F08)             | P1       | To do  |                                  |
-| C-04 | Copy and regenerate (F09)                           | P1       | To do  |                                  |
-| C-05 | Theme and local preferences (F11)                   | P1       | To do  |                                  |
+| ID   | Task                                                | Priority | Status | Notes                                                                                                                               |
+| ---- | --------------------------------------------------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| C-01 | Context menu Summarize (F05)                        | P1       | To do  |                                                                                                                                     |
+| C-02 | Toolbar: full-page Readability extraction (F06/F07) | P1       | To do  | Cloned document; Reddit fixture.                                                                                                    |
+| C-03 | Short, Key points, Detailed modes (F08)             | P1       | To do  | Owner wants a format setting (bullets, one short sentence, others). Chrome types: `tldr`, `key-points`, `headline`, `teaser` (D17). |
+| C-04 | Copy and regenerate (F09)                           | P1       | To do  |                                                                                                                                     |
+| C-05 | Theme and local preferences (F11)                   | P1       | To do  | Includes the format setting from C-03.                                                                                              |
+| C-06 | Movable summary panel (drag to reposition)          | P1       | Idea   | Owner request 2026-12-10. Keyboard alternative needed.                                                                              |
 
 ## M3: Advanced AI and polish
 

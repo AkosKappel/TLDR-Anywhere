@@ -26,6 +26,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D16 | Grounding check warns when a summary may follow embedded instructions   | Confirmed | 2026-12-09 |
 | D17 | Summary modes map to Chrome tldr medium, key-points medium, tldr long   | Proposed  | 2026-12-09 |
 | D18 | activeTab by default; floating button only on sites the user allows     | Confirmed | 2026-12-09 |
+| D19 | In-page UI uses plain CSS in px inside the shadow root, not Tailwind    | Adopted   | 2026-12-10 |
 
 ## Log
 
@@ -65,3 +66,7 @@ Chrome's `tldr` type gives 1, 3 or 5 sentences for short, medium and long, and `
 ### 2026-12-09: D18, page access (S-04)
 
 Owner decision. The extension uses `activeTab` and `scripting`: the shortcut, context menu and toolbar icon grant access to the current tab when the user invokes them, and only then is the content script injected. No host permissions at install, so no "read and change all your data" warning. Alternative: `<all_urls>` host access so the floating TL;DR button appears on every page, rejected by the owner. Consequence: the floating button (F02) cannot appear on its own; it works on sites the user allows through `optional_host_permissions`, requested on a user gesture. Permissions are added to the manifest with the feature that first needs them.
+
+### 2026-12-10: D19, styling the in-page popup (M-05)
+
+The popup lives in a shadow root on arbitrary pages. There, `rem` units follow the page's `html` font size, and Tailwind v4 utilities that rely on `@property` (shadows, rings, transforms) do not work, because `@property` only registers at document level. The popup uses a small plain CSS file in px, inlined into the shadow root (`?inline`), so no stylesheet is fetched and no web-accessible resource is needed. Alternative: Tailwind with a px-based theme and workarounds for `@property`, rejected as more moving parts for one small panel. Extension pages (options, toolbar popup) can still use Tailwind.

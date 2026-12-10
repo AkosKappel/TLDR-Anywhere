@@ -1,0 +1,71 @@
+/* Plain CSS in px: inside the shadow root, rem follows the page's font size
+   and Tailwind's @property-based utilities do not work. */
+.popup {
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: 360px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 12px 16px 16px;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+.popup:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+button {
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 28px;
+  cursor: pointer;
+}
+button:hover {
+  background: #f4f4f5;
+}
+button:focus-visible {
+  outline: 2px solid #2563eb;
+}
+.status {
+  margin: 4px 0 0;
+  color: #52525b;
+  font-size: 12px;
+}
+.summary {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+@media (prefers-color-scheme: dark) {
+  .popup {
+    border-color: #3f3f46;
+    background: #18181b;
+    color: #f4f4f5;
+  }
+  .status {
+    color: #a1a1aa;
+  }
+  button:hover {
+    background: #27272a;
+  }
+}

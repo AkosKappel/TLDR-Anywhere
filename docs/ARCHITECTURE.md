@@ -8,12 +8,16 @@ How the extension is built today. The target design is in [SPEC.md](SPEC.md) sec
 src/
   entrypoints/
     background.ts        service worker: Alt+S command injects the summarize script into the tab
-    summarize.content.ts runtime-injected content script: selection to summary (D15, D18)
+    summarize.content.tsx runtime-injected content script: selection to summary popup (D15, D18)
+  components/
+    SummaryPopup.tsx     in-page popup (F04), mounted in a WXT shadow root
+    summary-popup.css    its plain CSS in px, inlined into the shadow root (D19)
   lib/
     ai/types.ts          Summarizer contract every engine adapter implements
     ai/chrome-summarizer.ts  Chrome Summarizer API adapter: availability, mode mapping, sessions
     ai/fixtures.ts       synthetic test texts with key facts (from the M0 spike)
     extraction/          text normalization (selection and Readability later)
+    ui/place-popup.ts    keeps the popup near the selection and inside the viewport
   styles.css             Tailwind entry
 docs/                    specification, decisions, features, research
 ```

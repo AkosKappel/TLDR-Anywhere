@@ -9,7 +9,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F01 | Summarize highlighted text                     | M1        | Planned |
 | F02 | Floating TL;DR button near selection           | M1        | Planned |
 | F03 | Keyboard shortcut                              | M1        | Partial |
-| F04 | In-page summary popup                          | M1        | Planned |
+| F04 | In-page summary popup                          | M1        | Partial |
 | F05 | Context menu Summarize                         | M2        | Planned |
 | F06 | Toolbar icon summarizes the current article    | M2        | Planned |
 | F07 | Full article extraction                        | M2        | Planned |
@@ -27,9 +27,9 @@ What the extension does today. A feature appears under **Shipped** only once it 
 
 ### F03: Keyboard shortcut, first slice (2026-12-10, M-04)
 
-- **Behavior:** select text on a page and press Alt+S (change it at `chrome://extensions/shortcuts`). A Short summary appears in the page's DevTools console.
-- **Code:** `src/entrypoints/background.ts` (command, injection), `src/entrypoints/summarize.content.ts` (selection, engine call), `wxt.config.ts` (permissions, command).
-- **Limits:** output only in the console until the popup (M-05). No loading or error UI (M-06). Does not run on `chrome://` pages or the Chrome Web Store. Needs the Chrome Summarizer API to be ready; it does not start the model download yet. Alt+S conflicts with other extensions or sites are not checked.
+- **Behavior:** select text on a page and press Alt+S (change it at `chrome://extensions/shortcuts`). A Short summary appears in the in-page popup (F04).
+- **Code:** `src/entrypoints/background.ts` (command, injection), `src/entrypoints/summarize.content.tsx` (selection, engine call), `wxt.config.ts` (permissions, command).
+- **Limits:** no loading or error UI (M-06). Does not run on `chrome://` pages or the Chrome Web Store. Needs the Chrome Summarizer API to be ready; it does not start the model download yet. Alt+S conflicts with other extensions or sites are not checked.
 - **Verified by:** owner run in Chrome 158 on Windows: a Wikipedia paragraph about nuclear chain reactions summarized faithfully in 8.7 s. Empty selection and `chrome://` pages not checked yet.
 
 <!--
@@ -42,3 +42,10 @@ Entry template, newest last:
 - **Limits:** pages, languages or inputs where it does not work.
 - **Verified by:** tests and manual or browser checks.
 -->
+
+### F04: In-page summary popup (2026-12-10, M-05)
+
+- **Behavior:** after the shortcut, a TL;DR panel opens below the selection (above it near the bottom of the window), shows "Summarizing…", then the summary. Escape or × closes it and returns focus. A new shortcut press replaces the open panel. Follows the system dark mode.
+- **Code:** `src/components/SummaryPopup.tsx`, `src/components/summary-popup.css`, `src/lib/ui/place-popup.ts`, `src/entrypoints/summarize.content.tsx`.
+- **Limits:** the panel cannot be moved (C-06). Errors show one generic message (M-06). Fixed position: it stays in place when the page scrolls.
+- **Verified by:** unit tests for placement; owner run in Chrome 158 on a Wikipedia page in dark mode (summary shown below the selection). Escape, ×, flipping above and replacing not yet checked manually.
