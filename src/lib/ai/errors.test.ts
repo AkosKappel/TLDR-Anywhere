@@ -11,9 +11,9 @@ describe('describeError', () => {
     });
   });
 
-  it('suggests English for unsupported input', () => {
+  it('explains a language the device cannot summarize', () => {
     expect(describeError(domError('NotSupportedError')).message).toContain(
-      'English',
+      'this language',
     );
   });
 

@@ -15,7 +15,7 @@ export function describeError(error: unknown): UserError {
       };
     case 'NotSupportedError':
       return {
-        message: 'This language is not supported yet. Try English text.',
+        message: 'Chrome cannot summarize this language on this device yet.',
         canRetry: false,
       };
     case 'NotAllowedError':

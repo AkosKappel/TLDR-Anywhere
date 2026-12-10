@@ -144,10 +144,10 @@ export function createChromeSummarizer(): Summarizer {
   }
 
   return {
-    async availability(): Promise<EngineAvailability> {
+    async availability(language?: string): Promise<EngineAvailability> {
       if (!globalThis.Summarizer) return 'unavailable';
       const state = await globalThis.Summarizer.availability(
-        nativeOptions('short'),
+        nativeOptions('short', language),
       );
       if (state === 'available') return 'ready';
       if (state === 'downloadable' || state === 'downloading') {

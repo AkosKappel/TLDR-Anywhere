@@ -30,10 +30,14 @@ export type GroundingWarning = 'embedded-instructions' | 'unsupported-content';
 export function checkGrounding(
   source: string,
   summary: string,
+  language = 'en',
 ): GroundingWarning | undefined {
   if (instructionPatterns.some((pattern) => pattern.test(source))) {
     return 'embedded-instructions';
   }
+  // ponytail: Japanese has no spaces, so word overlap does not work; it gets
+  // only the instruction check. Character n-grams if Japanese needs more.
+  if (language === 'ja') return undefined;
   const sourceStems = new Set(contentWords(source).map(stem));
   const words = contentWords(summary);
   const unsupported = words.filter((word) => !sourceStems.has(stem(word)));

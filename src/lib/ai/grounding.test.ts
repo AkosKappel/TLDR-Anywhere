@@ -51,4 +51,14 @@ describe('checkGrounding', () => {
       ),
     ).toBe('unsupported-content');
   });
+
+  it('skips the word overlap check for Japanese', () => {
+    expect(
+      checkGrounding(
+        '会議は水曜日に移動します。',
+        '新しい製品が発表された。',
+        'ja',
+      ),
+    ).toBeUndefined();
+  });
 });

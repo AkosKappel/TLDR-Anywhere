@@ -27,7 +27,8 @@ export interface SummarizeOptions {
 }
 
 export interface Summarizer {
-  availability(): Promise<EngineAvailability>;
+  // For the given language, English by default.
+  availability(language?: string): Promise<EngineAvailability>;
   summarize(
     request: SummaryRequest,
     options?: SummarizeOptions,

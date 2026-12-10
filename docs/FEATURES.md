@@ -19,7 +19,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F11 | Light/dark mode and preferences                | M2        | Partial |
 | F12 | Long-text chunking and hierarchical summaries  | M3        | Partial |
 | F13 | Local inference optimization and model caching | M3        | Planned |
-| F14 | Multilingual support where validated           | M3        | Planned |
+| F14 | Multilingual support where validated           | M3        | Partial |
 | F15 | Repeated-summary caching                       | M3        | Planned |
 | F16 | Model quality and performance evaluation       | All       | Planned |
 
@@ -119,3 +119,10 @@ Entry template, newest last:
 - **Code:** `src/lib/ai/chunking.ts` (splitting), `src/lib/ai/chrome-summarizer.ts` (rounds, D24), `src/components/SummaryPopup.tsx` (part progress).
 - **Limits:** each part is a separate model call, so long pages take several times longer; timing is not measured. Text still too long after 3 rounds fails with "too long". Facts can be lost between the key points of a part and the final summary; the grounding check (D16) still compares the final summary with the full text.
 - **Verified by:** unit tests for splitting (no text dropped or reordered, every part within the limit) and for the adapter's rounds with a stubbed API (part calls, progress, final summary, too-long failure). `inputQuota` and `measureInputUsage` exist in Chrome 156. Not yet run on a long page in Chrome.
+
+### F14: Summaries in the language of the text (2026-12-10, A-03)
+
+- **Behavior:** the text's language is detected on the device. English, Spanish, Japanese, German and French text is summarized in that language. Other languages show "This text looks like Hungarian. TLDR Anywhere can summarize English, Spanish, Japanese, German and French text." When detection is unsure (short or mixed text), English is used, as before. The popup's own text stays English.
+- **Code:** `src/lib/ai/language.ts` (choice and message), `src/lib/ui/show-summary.tsx` (detection with `chrome.i18n.detectLanguage`), `src/lib/ai/grounding.ts` (Japanese gets only the instruction check).
+- **Limits:** the language list comes from Chrome's docs, not from a run: no language other than English has been summarized in Chrome yet, so quality is unknown ("where validated" in SPEC is still open). The instruction check only knows English phrases. Japanese summaries get no word-overlap check. A language Chrome has not installed may start a download; on a device without it, the popup says Chrome cannot summarize this language yet.
+- **Verified by:** unit tests for the language choice, the message and the Japanese grounding case. Not run in Chrome.

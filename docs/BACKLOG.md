@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-10.
 
 ## Work queue
 
-Next: check C-01 to C-05 and A-01 in Chrome (M2 exit criteria, the real input quota and timing on a long page), then the owner runs `eval.html` in desktop Chrome so the A-05 report can be written and the modes, D16 and D17 tuned (steps in [ARCHITECTURE.md](ARCHITECTURE.md#evaluation)). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: check C-01 to C-05, A-01 and A-03 in Chrome (M2 exit criteria, the real input quota and timing on a long page), then the owner runs `eval.html` in desktop Chrome so the A-05 report can be written and the modes, D16 and D17 tuned (steps in [ARCHITECTURE.md](ARCHITECTURE.md#evaluation)). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -53,7 +53,7 @@ Next: check C-01 to C-05 and A-01 in Chrome (M2 exit criteria, the real input qu
 | ---- | ---------------------------------------------------- | -------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A-01 | Chunking and hierarchical summarization (F12)        | P2       | Done        | 2026-12-10. Split to the input quota, key points per part, up to 3 rounds (D24). Unit-tested with a stubbed API; quota and timing not measured in Chrome.       |
 | A-02 | Model caching and optimization (F13)                 | P2       | To do       |                                                                                                                                                                 |
-| A-03 | Multilingual support where validated (F14)           | P2       | To do       |                                                                                                                                                                 |
+| A-03 | Multilingual support where validated (F14)           | P2       | Done        | 2026-12-10. Detect with `chrome.i18n`, en/es/ja/de/fr in the text's language, message for others (D26). Not run in Chrome; quality per language not validated.  |
 | A-04 | Opt-in bounded summary cache (F15)                   | P2       | To do       | Clearable, no raw text.                                                                                                                                         |
 | A-05 | Evaluation set of 20 to 30 examples and report (F16) | P2       | In progress | 2026-12-10. 26 synthetic fixtures, automatic scoring and the `eval.html` harness (D25). Waiting for an owner run in Chrome; the report needs real measurements. |
 

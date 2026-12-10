@@ -12,6 +12,7 @@ import popupCss from '@/components/summary-popup.css?inline';
 import { createChromeSummarizer } from '@/lib/ai/chrome-summarizer';
 import { describeError } from '@/lib/ai/errors';
 import { checkGrounding } from '@/lib/ai/grounding';
+import { chooseLanguage, unsupportedMessage } from '@/lib/ai/language';
 import type { Summarizer, SummaryMode } from '@/lib/ai/types';
 import type { Box } from '@/lib/ui/place-popup';
 import { getPreferences, setPreferences } from '@/lib/preferences';
@@ -81,6 +82,19 @@ export async function showSummary(
   anchor: Box,
 ): Promise<void> {
   const popup = await openPopup(ctx, anchor);
+  // Detection is local (Chrome's CLD) and needs no permission.
+  const choice = await Promise.resolve(text)
+    .then((sample) => browser.i18n.detectLanguage(sample))
+    .then(chooseLanguage)
+    .catch(() => ({ language: 'en' }));
+  if ('unsupported' in choice) {
+    popup.render({
+      status: 'error',
+      message: unsupportedMessage(choice.unsupported),
+    });
+    return;
+  }
+  const { language } = choice;
   let mode = popup.preferences.mode;
   // Switching mode cancels the running summary and starts a new one.
   let current: AbortController | undefined;
@@ -107,7 +121,7 @@ export async function showSummary(
     show({ status: 'loading' });
     try {
       const result = await engine.summarize(
-        { text, mode },
+        { text, mode, language },
         {
           signal: AbortSignal.any([popup.signal, controller.signal]),
           onDownloadProgress: (progress) =>
@@ -123,7 +137,7 @@ export async function showSummary(
       show({
         status: 'done',
         text: result.text,
-        warning: checkGrounding(text, result.text),
+        warning: checkGrounding(text, result.text, language),
         onRegenerate: () => void run(),
       });
     } catch (error) {
@@ -143,7 +157,7 @@ export async function showSummary(
   };
 
   const availability = await engine
-    .availability()
+    .availability(language)
     .catch(() => 'unavailable' as const);
   if (availability === 'unavailable') {
     render({ status: 'unavailable' });

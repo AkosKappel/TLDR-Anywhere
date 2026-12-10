@@ -22,6 +22,7 @@ src/
     ai/chrome-summarizer.ts  Chrome Summarizer API adapter: availability, mode mapping, sessions
     ai/chunking.ts       splits long text into parts within the input limit (D24)
     ai/grounding.ts      warns when a summary may follow embedded instructions (D16)
+    ai/language.ts       picks the summary language from chrome.i18n detection (D26)
     ai/errors.ts         maps API errors to short user messages and retry
     ai/fixtures.ts       evaluation set: 26 synthetic texts with key facts and expected terms (D25)
     eval/score.ts        automatic checks for an evaluation run: term coverage, length, grounding warning
