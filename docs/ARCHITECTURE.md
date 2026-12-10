@@ -11,6 +11,7 @@ src/
     summarize.content.ts runtime-injected on Alt+S or Summarize menu: current selection to summary popup (D18)
     article.content.ts   runtime-injected on toolbar click: main article to summary popup (F06, D22)
     selection.content.ts registered for allowed sites: floating TL;DR button (F02, D21)
+    options/             options page: summary mode and theme (F11, D23)
   components/
     SummaryPopup.tsx     in-page popup (F04), mounted in a WXT shadow root
     summary-popup.css    its plain CSS in px, inlined into the shadow root (D19)
@@ -25,6 +26,7 @@ src/
     ui/place-popup.ts    keeps the popup and button near the selection and inside the viewport
     ui/show-summary.tsx  runs the engine in the page and drives the popup (D15)
     site-access.ts       match pattern for one site's optional host permission
+    preferences.ts       mode and theme in chrome.storage.local (D23)
   styles.css             Tailwind entry
 public/icon/             16, 32, 48 and 128 px PNGs; WXT adds them to the manifest
 assets/icon.svg          icon source (D20)
@@ -38,7 +40,7 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 ## Manifest
 
 - Manifest V3, Chrome desktop.
-- Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18); `contextMenus` for the site toggle in the toolbar icon's menu (D21) and the Summarize item on selected text (F05).
+- Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18); `contextMenus` for the site toggle in the toolbar icon's menu (D21) and the Summarize item on selected text (F05); `storage` for preferences (D23).
 - Host permissions: none at install. `optional_host_permissions` covers `http` and `https`; the user grants one site at a time (D21). Both content scripts use WXT `registration: 'runtime'` without `matches`, so neither is in the manifest: the background registers `selection.js` for the granted sites.
 - Action: a toolbar icon with no popup. A click summarizes the page's article (F06); its right-click menu hosts the site toggle (D21).
 - Messaging: none. Each content script calls the engine itself; they share the session cache and the open popup through globals in the extension's isolated world.
@@ -51,11 +53,11 @@ Chrome Summarizer API (Gemini Nano), called from the content script (D07, D15). 
 
 ## Tooling
 
-| Concern    | Tool                                         |
-| ---------- | -------------------------------------------- |
-| Build      | WXT (Vite)                                   |
-| Types      | TypeScript 7, strict                         |
-| Lint       | Oxlint with type-aware rules (tsgolint)      |
-| Format     | Prettier                                     |
-| Unit tests | Vitest, files next to the code (`*.test.ts`) |
-| CI         | GitHub Actions: `pnpm check`, `pnpm build`   |
+| Concern    | Tool                                                                           |
+| ---------- | ------------------------------------------------------------------------------ |
+| Build      | WXT (Vite)                                                                     |
+| Types      | TypeScript 7, strict                                                           |
+| Lint       | Oxlint with type-aware rules (tsgolint)                                        |
+| Format     | Prettier                                                                       |
+| Unit tests | Vitest, files next to the code (`*.test.ts`); WXT plugin with a fake `browser` |
+| CI         | GitHub Actions: `pnpm check`, `pnpm build`                                     |

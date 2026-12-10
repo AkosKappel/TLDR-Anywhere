@@ -13,10 +13,10 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F05 | Context menu Summarize                         | M2        | Partial |
 | F06 | Toolbar icon summarizes the current article    | M2        | Partial |
 | F07 | Full article extraction                        | M2        | Partial |
-| F08 | Short, Key points and Detailed modes           | M2        | Partial |
+| F08 | One sentence, Short, Key points, Detailed      | M2        | Partial |
 | F09 | Copy, regenerate and dismiss                   | M1/M2     | Partial |
 | F10 | Loading, model setup, progress and errors      | M1/M2     | Partial |
-| F11 | Light/dark mode and preferences                | M2        | Planned |
+| F11 | Light/dark mode and preferences                | M2        | Partial |
 | F12 | Long-text chunking and hierarchical summaries  | M3        | Planned |
 | F13 | Local inference optimization and model caching | M3        | Planned |
 | F14 | Multilingual support where validated           | M3        | Planned |
@@ -105,3 +105,10 @@ Entry template, newest last:
 - **Code:** `src/components/SummaryPopup.tsx`, `src/lib/ui/show-summary.tsx`.
 - **Limits:** copy uses `navigator.clipboard` from the content script, which needs an https page whose policy allows clipboard writes. Whether Regenerate gives a different summary is not checked: Chrome's Summarizer API has no setting for randomness.
 - **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome.
+
+### F11: Theme and preferences, plus the One sentence mode (2026-12-10, C-05)
+
+- **Behavior:** right-click the toolbar icon and choose **Options**. Choose the summary mode popups open in (One sentence, Short, Key points, Detailed) and the theme (same as system, light, dark); each change saves at once. Choosing a mode in a popup also changes the saved mode. The popup has a fourth mode button, One sentence.
+- **Code:** `src/entrypoints/options/`, `src/lib/preferences.ts`, `src/components/summary-popup.css` (`light-dark()` colors), `src/lib/ui/show-summary.tsx`.
+- **Limits:** the theme applies when a popup opens, not to one already open. The floating TL;DR button has one color in both themes.
+- **Verified by:** unit tests for reading, validating and saving preferences (fake `browser`) and for the One sentence mapping; `pnpm check` and `pnpm build` (manifest has `storage` and `options_ui`). Not yet run in Chrome.

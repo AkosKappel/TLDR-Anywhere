@@ -1,6 +1,6 @@
 // Engine contract from docs/SPEC.md section 6. The Chrome Summarizer API adapter
 // implements it (D07); UI tests use a fake.
-export type SummaryMode = 'short' | 'key-points' | 'detailed';
+export type SummaryMode = 'one-sentence' | 'short' | 'key-points' | 'detailed';
 
 export interface SummaryRequest {
   text: string;

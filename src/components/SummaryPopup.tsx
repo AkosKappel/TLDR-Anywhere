@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { GroundingWarning } from '@/lib/ai/grounding';
 import type { SummaryMode } from '@/lib/ai/types';
+import type { Theme } from '@/lib/preferences';
 import { placePopup, type Box } from '@/lib/ui/place-popup';
 
 export type PopupState =
@@ -25,6 +26,7 @@ export interface ModeSwitch {
 }
 
 const modeLabels: [SummaryMode, string][] = [
+  ['one-sentence', 'One sentence'],
   ['short', 'Short'],
   ['key-points', 'Key points'],
   ['detailed', 'Detailed'],
@@ -51,9 +53,10 @@ export function SummaryPopup(props: {
   state: PopupState;
   anchor: Box;
   onClose: () => void;
+  theme: Theme;
   modes?: ModeSwitch;
 }) {
-  const { state, anchor, onClose, modes } = props;
+  const { state, anchor, onClose, theme, modes } = props;
   const ref = useRef<HTMLDivElement>(null);
   const summary = state.status === 'done' ? state.text : '';
   // Remembers which summary the result is for, so a new summary resets it.
@@ -119,7 +122,7 @@ export function SummaryPopup(props: {
   return (
     <div
       ref={ref}
-      className="popup"
+      className={`popup ${theme}`}
       role="dialog"
       aria-labelledby="tldr-title"
       tabIndex={-1}

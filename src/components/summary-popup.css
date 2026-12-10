@@ -1,6 +1,8 @@
 /* Plain CSS in px: inside the shadow root, rem follows the page's font size
-   and Tailwind's @property-based utilities do not work. */
+   and Tailwind's @property-based utilities do not work.
+   Colors use light-dark(): color-scheme on .popup picks the theme (F11). */
 .popup {
+  color-scheme: light dark;
   position: fixed;
   z-index: 2147483647;
   box-sizing: border-box;
@@ -8,14 +10,20 @@
   max-height: 60vh;
   overflow: auto;
   padding: 12px 16px 16px;
-  border: 1px solid #d4d4d8;
+  border: 1px solid light-dark(#d4d4d8, #3f3f46);
   border-radius: 8px;
-  background: #ffffff;
-  color: #18181b;
+  background: light-dark(#ffffff, #18181b);
+  color: light-dark(#18181b, #f4f4f5);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
   font:
     14px/1.5 system-ui,
     sans-serif;
+}
+.popup.light {
+  color-scheme: light;
+}
+.popup.dark {
+  color-scheme: dark;
 }
 .popup:focus {
   outline: 2px solid #2563eb;
@@ -42,14 +50,14 @@ button {
   cursor: pointer;
 }
 button:hover {
-  background: #f4f4f5;
+  background: light-dark(#f4f4f5, #27272a);
 }
 button:focus-visible {
   outline: 2px solid #2563eb;
 }
 .status {
   margin: 4px 0 0;
-  color: #52525b;
+  color: light-dark(#52525b, #a1a1aa);
   font-size: 12px;
 }
 .summary {
@@ -72,12 +80,12 @@ button:focus-visible {
   gap: 8px;
 }
 .action.secondary {
-  border: 1px solid #d4d4d8;
+  border: 1px solid light-dark(#d4d4d8, #3f3f46);
   background: transparent;
   color: inherit;
 }
 .action.secondary:hover {
-  background: #f4f4f5;
+  background: light-dark(#f4f4f5, #27272a);
 }
 progress {
   width: 100%;
@@ -87,57 +95,27 @@ progress {
 .warning {
   margin: 8px 0 0;
   padding: 8px 10px;
-  border: 1px solid #ef9f27;
+  border: 1px solid light-dark(#ef9f27, #ba7517);
   border-radius: 6px;
-  background: #faeeda;
-  color: #633806;
+  background: light-dark(#faeeda, #412402);
+  color: light-dark(#633806, #fac775);
   font-size: 13px;
 }
 .modes {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-top: 8px;
 }
 .modes button {
   padding: 2px 10px;
-  border: 1px solid #d4d4d8;
+  border: 1px solid light-dark(#d4d4d8, #3f3f46);
   border-radius: 999px;
   font-size: 12px;
   line-height: 20px;
 }
 .modes button[aria-pressed='true'] {
-  border-color: #534ab7;
+  border-color: light-dark(#534ab7, #7f77dd);
   background: #534ab7;
   color: #ffffff;
-}
-@media (prefers-color-scheme: dark) {
-  .popup {
-    border-color: #3f3f46;
-    background: #18181b;
-    color: #f4f4f5;
-  }
-  .status {
-    color: #a1a1aa;
-  }
-  button:hover {
-    background: #27272a;
-  }
-  .action.secondary {
-    border-color: #3f3f46;
-  }
-  .action.secondary:hover {
-    background: #27272a;
-  }
-  .modes button {
-    border-color: #3f3f46;
-  }
-  .modes button[aria-pressed='true'] {
-    border-color: #7f77dd;
-    background: #534ab7;
-  }
-  .warning {
-    border-color: #ba7517;
-    background: #412402;
-    color: #fac775;
-  }
 }

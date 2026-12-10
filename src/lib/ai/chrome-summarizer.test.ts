@@ -56,6 +56,7 @@ describe('createChromeSummarizer', () => {
     await engine.summarize({ text: 'a', mode: 'short' });
     await engine.summarize({ text: 'a', mode: 'key-points' });
     await engine.summarize({ text: 'a', mode: 'detailed', language: 'es' });
+    await engine.summarize({ text: 'a', mode: 'one-sentence' });
     expect(api.create.mock.calls.map(([options]) => options)).toEqual([
       expect.objectContaining({
         type: 'tldr',
@@ -68,6 +69,7 @@ describe('createChromeSummarizer', () => {
         length: 'long',
         outputLanguage: 'es',
       }),
+      expect.objectContaining({ type: 'tldr', length: 'short' }),
     ]);
   });
 

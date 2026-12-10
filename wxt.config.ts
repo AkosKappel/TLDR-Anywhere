@@ -13,7 +13,8 @@ export default defineConfig({
     // invokes the extension, no host permissions at install (D18).
     // The floating button runs only on sites the user allows, one at a time,
     // from the toolbar icon's menu (contextMenus). No access at install.
-    permissions: ['activeTab', 'scripting', 'contextMenus'],
+    // storage: local preferences for the options page and popup (F11).
+    permissions: ['activeTab', 'scripting', 'contextMenus', 'storage'],
     optional_host_permissions: ['https://*/*', 'http://*/*'],
     action: { default_title: 'TLDR Anywhere' },
     commands: {

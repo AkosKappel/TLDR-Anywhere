@@ -43,6 +43,7 @@ const modes: Record<
   SummaryMode,
   Pick<NativeSummarizerOptions, 'type' | 'length'>
 > = {
+  'one-sentence': { type: 'tldr', length: 'short' },
   short: { type: 'tldr', length: 'medium' },
   'key-points': { type: 'key-points', length: 'medium' },
   detailed: { type: 'tldr', length: 'long' },

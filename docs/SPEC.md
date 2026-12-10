@@ -34,7 +34,7 @@ The decision register (D01 onwards) lives in [DECISIONS.md](DECISIONS.md). Confi
 | F05 | Right-click context menu: Summarize                         | Core                                     |
 | F06 | Extension toolbar icon to summarize current article         | Core                                     |
 | F07 | Full article extraction, excluding irrelevant page elements | Core                                     |
-| F08 | Short, Key points and Detailed modes                        | Core                                     |
+| F08 | One sentence, Short, Key points and Detailed modes          | Core                                     |
 | F09 | Copy summary, regenerate/retry and dismiss                  | Core (dismiss and retry in MVP)          |
 | F10 | Loading, model setup, progress and actionable errors        | MVP/Core                                 |
 | F11 | Light/dark mode and preferences                             | Core                                     |
@@ -57,6 +57,7 @@ Proposed defaults (tune after evaluation):
 
 | Mode            | Output                                                    |
 | --------------- | --------------------------------------------------------- |
+| One sentence    | 1 short sentence                                          |
 | Short (default) | 2–3 concise sentences                                     |
 | Key points      | 3–5 bullets                                               |
 | Detailed        | 1–3 short paragraphs or structured bullets as appropriate |
@@ -112,7 +113,7 @@ If neither local option meets basic usability, report the findings and ask the o
 ### Engine abstraction (illustrative contract)
 
 ```ts
-type SummaryMode = 'short' | 'key-points' | 'detailed';
+type SummaryMode = 'one-sentence' | 'short' | 'key-points' | 'detailed';
 interface SummaryRequest {
   text: string;
   mode: SummaryMode;
@@ -189,7 +190,7 @@ For full-page extraction, run Readability on a cloned document; never mutate the
 
 ### M2 — Complete core extension
 
-- Context menu, toolbar/full-page extraction, three modes, copy/regenerate, theme and local preferences.
+- Context menu, toolbar/full-page extraction, four modes, copy/regenerate, theme and local preferences.
 - Exit: all four triggers work as specified on supported pages; Reddit post and article fixtures exclude irrelevant content; modes differ meaningfully; keyboard and theme behavior work; failures suggest a recovery path.
 
 ### M3 — Advanced AI and polish

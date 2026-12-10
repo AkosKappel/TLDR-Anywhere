@@ -14,6 +14,7 @@ import { describeError } from '@/lib/ai/errors';
 import { checkGrounding } from '@/lib/ai/grounding';
 import type { Summarizer, SummaryMode } from '@/lib/ai/types';
 import type { Box } from '@/lib/ui/place-popup';
+import { getPreferences, setPreferences } from '@/lib/preferences';
 
 declare global {
   // Shared by every content script of the extension in this document: the
@@ -24,6 +25,7 @@ declare global {
 
 async function openPopup(ctx: ContentScriptContext, anchor: Box) {
   globalThis.tldrClosePopup?.();
+  const preferences = await getPreferences();
   let open = true;
   // Closing the popup cancels the request (and a model download in progress).
   const controller = new AbortController();
@@ -48,13 +50,19 @@ async function openPopup(ctx: ContentScriptContext, anchor: Box) {
           state={state}
           anchor={anchor}
           onClose={close}
+          theme={preferences.theme}
           modes={modes}
         />,
       );
     }
   };
   ui.mount();
-  return { render, signal: controller.signal, isOpen: () => open };
+  return {
+    render,
+    preferences,
+    signal: controller.signal,
+    isOpen: () => open,
+  };
 }
 
 /** Shows a message instead of a summary, such as "no article found". */
@@ -73,12 +81,14 @@ export async function showSummary(
   anchor: Box,
 ): Promise<void> {
   const popup = await openPopup(ctx, anchor);
-  let mode: SummaryMode = 'short';
+  let mode = popup.preferences.mode;
   // Switching mode cancels the running summary and starts a new one.
   let current: AbortController | undefined;
   const onChange = (next: SummaryMode) => {
     if (next === mode) return;
     mode = next;
+    // Remembered for the next popup; failing to save is not worth an error.
+    setPreferences({ mode }).catch(() => {});
     void run();
   };
   const render = (state: PopupState) => popup.render(state, { mode, onChange });

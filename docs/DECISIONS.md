@@ -16,7 +16,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D06 | Chrome desktop first, Manifest V3, WXT, TypeScript, React, Tailwind CSS | Adopted   | 2026-12-09 |
 | D07 | Chrome Summarizer API (Gemini Nano) is the only engine                  | Confirmed | 2026-12-09 |
 | D08 | Alt+S default shortcut, configurable where supported                    | Proposed  | 2026-12-09 |
-| D09 | Short, Key points and Detailed summary modes                            | Confirmed | 2026-12-09 |
+| D09 | One sentence, Short, Key points and Detailed summary modes              | Confirmed | 2026-12-10 |
 | D10 | Start with selected-text summarization, then expand                     | Proposed  | 2026-12-09 |
 | D11 | pnpm (pinned via `packageManager`) and Node 24                          | Adopted   | 2026-12-09 |
 | D12 | Oxlint with type-aware rules instead of ESLint; TypeScript 7            | Adopted   | 2026-12-09 |
@@ -24,12 +24,13 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D14 | Transformers.js on CPU (WASM) is not the default engine                 | Confirmed | 2026-12-09 |
 | D15 | Inference runs in the content script                                    | Confirmed | 2026-12-09 |
 | D16 | Grounding check warns when a summary may follow embedded instructions   | Confirmed | 2026-12-09 |
-| D17 | Summary modes map to Chrome tldr medium, key-points medium, tldr long   | Proposed  | 2026-12-09 |
+| D17 | Modes map to Chrome tldr short/medium, key-points medium, tldr long     | Proposed  | 2026-12-10 |
 | D18 | activeTab by default; floating button only on sites the user allows     | Confirmed | 2026-12-09 |
 | D19 | In-page UI uses plain CSS in px inside the shadow root, not Tailwind    | Adopted   | 2026-12-10 |
 | D20 | Icon: concept A \"Condense\", purple square, many lines become one      | Confirmed | 2026-12-10 |
 | D21 | Floating button allowed per site from the toolbar icon's menu           | Proposed  | 2026-12-10 |
 | D22 | Article extraction: Readability on a clone, plain text, 50-word minimum | Proposed  | 2026-12-10 |
+| D23 | Preferences: options page, `storage` permission, popup remembers mode   | Confirmed | 2026-12-10 |
 
 ## Log
 
@@ -89,3 +90,11 @@ D18 needs a user gesture in an extension context to request a site's optional ho
 ### 2026-12-10: D22, full-page article extraction (C-02)
 
 The toolbar icon injects `article.content.ts`, which runs `@mozilla/readability` 0.6.0 on a clone of the page (SPEC section 7) and summarizes the article's text. Readability's own `textContent` runs paragraphs together when the HTML has no whitespace between tags, so the parsed element is kept (`serializer`) and a paragraph break is added after each block before reading its text; the HTML is never rendered. "No article" means Readability found nothing or fewer than 50 words; the popup then suggests selecting text. Alternatives: `isProbablyReaderable()` as a pre-check, not used because it is a second heuristic that can disagree with `parse()`, and checking the parse result is enough; a site-specific Reddit extractor, not needed while generic extraction works on the fixture (SPEC: targeted extraction only when generic fails). Tests use jsdom, which Readability's own tests use, rather than happy-dom.
+
+### 2026-12-10: D09 and D17, a fourth mode: One sentence (C-05)
+
+Owner decision. The owner asked for a format setting with "bullets, one short sentence, others". Bullets are already the Key points mode, so the setting became a default mode plus a fourth mode, One sentence, rather than a separate sentences-or-bullets setting that would apply to every mode. One sentence maps to Chrome `tldr` short (1 sentence). The spike's `tldr` short gave one long run-on sentence; the `headline` type (12 to 22 words) is the alternative if A-05 confirms that. Alternatives: keep three modes with a default-mode setting only; a separate format setting, rejected as more combinations with less control over each.
+
+### 2026-12-10: D23, preferences (C-05)
+
+Owner decision: settings live on an extension options page (`options_ui`, opened from the toolbar icon's right-click menu or `chrome://extensions`), not in the popup, which keeps the popup small. Two settings: summary mode and theme (same as system, light, dark). The mode setting is also the last mode chosen in a popup: there is one value, not a default plus a remembered mode. Preferences are in `chrome.storage.local` through WXT storage, which needs the `storage` permission (no install warning). The popup's colors use CSS `light-dark()`, so the theme is one `color-scheme` value on the popup. Unit tests use WXT's Vitest plugin and its fake `browser`.

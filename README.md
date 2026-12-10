@@ -10,7 +10,7 @@ A lightweight Chrome extension that summarizes selected text and articles in pla
 
 - Summarize highlighted text from a floating TL;DR button, a keyboard shortcut or the context menu
 - Summarize the main article of a page from the toolbar icon
-- Short, Key points and Detailed modes
+- One sentence, Short, Key points and Detailed modes, and an options page for the default mode and theme
 - Local inference with the Chrome Summarizer API (Gemini Nano); needs desktop Chrome on supported hardware
 
 ## Getting started
