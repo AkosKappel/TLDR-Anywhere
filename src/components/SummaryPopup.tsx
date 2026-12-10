@@ -2,6 +2,7 @@
 // page and the model is rendered as React text, never as HTML.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { GroundingWarning } from '@/lib/ai/grounding';
+import type { SummaryMode } from '@/lib/ai/types';
 import { placePopup, type Box } from '@/lib/ui/place-popup';
 
 export type PopupState =
@@ -13,6 +14,17 @@ export type PopupState =
   | { status: 'done'; text: string; warning?: GroundingWarning }
   | { status: 'error'; message: string; onRetry?: () => void };
 
+export interface ModeSwitch {
+  mode: SummaryMode;
+  onChange: (mode: SummaryMode) => void;
+}
+
+const modeLabels: [SummaryMode, string][] = [
+  ['short', 'Short'],
+  ['key-points', 'Key points'],
+  ['detailed', 'Detailed'],
+];
+
 const warningText: Record<GroundingWarning, string> = {
   'embedded-instructions':
     'This text contains instructions aimed at AI tools. The summary may follow them instead of summarizing. Check the original text.',
@@ -21,7 +33,7 @@ const warningText: Record<GroundingWarning, string> = {
 };
 
 const statusText = {
-  loading: 'Summarizing the selected text…',
+  loading: 'Summarizing…',
   setup: 'One-time setup needed.',
   downloading: 'Downloading the AI model…',
   unavailable: 'Not available on this device.',
@@ -34,8 +46,9 @@ export function SummaryPopup(props: {
   state: PopupState;
   anchor: Box;
   onClose: () => void;
+  modes?: ModeSwitch;
 }) {
-  const { state, anchor, onClose } = props;
+  const { state, anchor, onClose, modes } = props;
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({
     top: anchor.bottom,
@@ -101,6 +114,21 @@ export function SummaryPopup(props: {
           ×
         </button>
       </div>
+      {/* Hidden until the model is ready: a mode click would start setup. */}
+      {modes && state.status !== 'setup' && state.status !== 'unavailable' && (
+        <div className="modes" role="group" aria-label="Summary length">
+          {modeLabels.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={modes.mode === value}
+              onClick={() => modes.onChange(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <p className="status" role="status">
         {state.status === 'done' && state.warning
           ? 'Summary ready, with a warning.'

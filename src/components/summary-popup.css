@@ -81,6 +81,23 @@ progress {
   color: #633806;
   font-size: 13px;
 }
+.modes {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.modes button {
+  padding: 2px 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.modes button[aria-pressed='true'] {
+  border-color: #534ab7;
+  background: #534ab7;
+  color: #ffffff;
+}
 @media (prefers-color-scheme: dark) {
   .popup {
     border-color: #3f3f46;
@@ -92,6 +109,13 @@ progress {
   }
   button:hover {
     background: #27272a;
+  }
+  .modes button {
+    border-color: #3f3f46;
+  }
+  .modes button[aria-pressed='true'] {
+    border-color: #7f77dd;
+    background: #534ab7;
   }
   .warning {
     border-color: #ba7517;

@@ -3,12 +3,16 @@
 import { createRoot } from 'react-dom/client';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root';
-import { SummaryPopup, type PopupState } from '@/components/SummaryPopup';
+import {
+  SummaryPopup,
+  type ModeSwitch,
+  type PopupState,
+} from '@/components/SummaryPopup';
 import popupCss from '@/components/summary-popup.css?inline';
 import { createChromeSummarizer } from '@/lib/ai/chrome-summarizer';
 import { describeError } from '@/lib/ai/errors';
 import { checkGrounding } from '@/lib/ai/grounding';
-import type { Summarizer } from '@/lib/ai/types';
+import type { Summarizer, SummaryMode } from '@/lib/ai/types';
 import type { Box } from '@/lib/ui/place-popup';
 
 declare global {
@@ -37,10 +41,15 @@ async function openPopup(ctx: ContentScriptContext, anchor: Box) {
   });
   const close = () => ui.remove();
   globalThis.tldrClosePopup = close;
-  const render = (state: PopupState) => {
+  const render = (state: PopupState, modes?: ModeSwitch) => {
     if (open) {
       ui.mounted?.render(
-        <SummaryPopup state={state} anchor={anchor} onClose={close} />,
+        <SummaryPopup
+          state={state}
+          anchor={anchor}
+          onClose={close}
+          modes={modes}
+        />,
       );
     }
   };
@@ -63,40 +72,57 @@ export async function showSummary(
   text: string,
   anchor: Box,
 ): Promise<void> {
-  const { render, signal, isOpen } = await openPopup(ctx, anchor);
+  const popup = await openPopup(ctx, anchor);
+  let mode: SummaryMode = 'short';
+  // Switching mode cancels the running summary and starts a new one.
+  let current: AbortController | undefined;
+  const onChange = (next: SummaryMode) => {
+    if (next === mode) return;
+    mode = next;
+    void run();
+  };
+  const render = (state: PopupState) => popup.render(state, { mode, onChange });
   render({ status: 'loading' });
 
   const engine = (globalThis.tldrEngine ??= createChromeSummarizer());
   const run = async () => {
-    render({ status: 'loading' });
+    current?.abort();
+    const controller = new AbortController();
+    current = controller;
+    // A cancelled or replaced run must not overwrite the newer one.
+    const stale = () => current !== controller || !popup.isOpen();
+    const show = (state: PopupState) => {
+      if (!stale()) render(state);
+    };
+    show({ status: 'loading' });
     try {
       const result = await engine.summarize(
-        { text, mode: 'short' },
+        { text, mode },
         {
-          signal,
+          signal: AbortSignal.any([popup.signal, controller.signal]),
           onDownloadProgress: (progress) =>
-            render(
+            show(
               progress < 1
                 ? { status: 'downloading', progress }
                 : { status: 'loading' },
             ),
-          onText: (soFar) => render({ status: 'streaming', text: soFar }),
+          onText: (soFar) => show({ status: 'streaming', text: soFar }),
         },
       );
-      render({
+      show({
         status: 'done',
         text: result.text,
         warning: checkGrounding(text, result.text),
       });
     } catch (error) {
-      if (!isOpen()) return;
+      if (stale()) return;
       // Name and message as text: the extension error page prints a
       // DOMException as "[object DOMException]".
       const detail =
         error instanceof Error ? `${error.name}: ${error.message}` : error;
       console.warn('TLDR Anywhere could not summarize.', detail);
       const { message, canRetry } = describeError(error);
-      render({
+      show({
         status: 'error',
         message,
         onRetry: canRetry ? () => void run() : undefined,

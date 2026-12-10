@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-10.
 
 ## Work queue
 
-Next: M2, C-03 to C-05. Long articles need chunking (A-01) before the toolbar summary is useful on them. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: M2, C-04 and C-05. Long articles need chunking (A-01) before the toolbar summary is useful on them. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -41,7 +41,7 @@ Next: M2, C-03 to C-05. Long articles need chunking (A-01) before the toolbar su
 | ---- | ---------------------------------------------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | C-01 | Context menu Summarize (F05)                         | P1       | Done   | 2026-12-10. Selection menu item injects the same script as Alt+S; no new permission. Not yet run in Chrome.                                                                                   |
 | C-02 | Toolbar: full-page Readability extraction (F06/F07)  | P1       | Done   | 2026-12-10. Readability on a clone (D22), toolbar click. Synthetic Reddit fixture passes, comments dropped; real Reddit and Chrome not checked. Long articles hit the input limit until A-01. |
-| C-03 | Short, Key points, Detailed modes (F08)              | P1       | To do  | Owner wants a format setting (bullets, one short sentence, others). Chrome types: `tldr`, `key-points`, `headline`, `teaser` (D17).                                                           |
+| C-03 | Short, Key points, Detailed modes (F08)              | P1       | Done   | 2026-12-10. Mode buttons in the popup; switching cancels and reruns (D17 mapping). Not yet run in Chrome. Format setting moved to C-05.                                                       |
 | C-04 | Copy and regenerate (F09)                            | P1       | To do  |                                                                                                                                                                                               |
 | C-05 | Theme and local preferences (F11)                    | P1       | To do  | Includes the format setting from C-03.                                                                                                                                                        |
 | C-06 | Movable summary panel (drag to reposition)           | P1       | Idea   | Owner request 2026-12-10. Keyboard alternative needed.                                                                                                                                        |
