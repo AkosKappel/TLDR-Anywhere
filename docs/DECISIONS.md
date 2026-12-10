@@ -27,6 +27,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D17 | Summary modes map to Chrome tldr medium, key-points medium, tldr long   | Proposed  | 2026-12-09 |
 | D18 | activeTab by default; floating button only on sites the user allows     | Confirmed | 2026-12-09 |
 | D19 | In-page UI uses plain CSS in px inside the shadow root, not Tailwind    | Adopted   | 2026-12-10 |
+| D20 | Icon: concept A \"Condense\", purple square, many lines become one      | Confirmed | 2026-12-10 |
 
 ## Log
 
@@ -70,3 +71,7 @@ Owner decision. The extension uses `activeTab` and `scripting`: the shortcut, co
 ### 2026-12-10: D19, styling the in-page popup (M-05)
 
 The popup lives in a shadow root on arbitrary pages. There, `rem` units follow the page's `html` font size, and Tailwind v4 utilities that rely on `@property` (shadows, rings, transforms) do not work, because `@property` only registers at document level. The popup uses a small plain CSS file in px, inlined into the shadow root (`?inline`), so no stylesheet is fetched and no web-accessible resource is needed. Alternative: Tailwind with a px-based theme and workarounds for `@property`, rejected as more moving parts for one small panel. Extension pages (options, toolbar popup) can still use Tailwind.
+
+### 2026-12-10: D20, extension icon (R-02)
+
+Owner choice from three concepts: A "Condense" (faint text lines ending in one bold short line on a purple rounded square, `#534AB7`), B "Highlight" (teal, highlighted line and AI spark) and C "Bubble" (orange speech bubble). A reads best at 16 px and says what the extension does without an AI cliché. The 128 px PNG draws the art at 96 px with 16 px transparent padding, as the Chrome Web Store asks; the smaller sizes fill the canvas.

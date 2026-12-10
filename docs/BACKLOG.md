@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-09.
 
 ## Work queue
 
-Next: icon (R-02, moved up by the owner), then states (M-06), the grounding check (M-07) and messaging (M-02). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: states (M-06), the grounding check (M-07) and messaging (M-02). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -58,9 +58,9 @@ Next: icon (R-02, moved up by the owner), then states (M-06), the grounding chec
 
 ## M4: Portfolio and release
 
-| ID   | Task                                                      | Priority | Status | Notes                    |
-| ---- | --------------------------------------------------------- | -------- | ------ | ------------------------ |
-| R-01 | README with architecture diagram, screenshots, demo video | P3       | To do  |                          |
-| R-02 | Icon and branding                                         | P3       | To do  | Open decision.           |
-| R-03 | Privacy policy and license                                | P3       | To do  | License is open.         |
-| R-04 | Chrome Web Store package and listing                      | P3       | To do  | Owner approval for fees. |
+| ID   | Task                                                      | Priority | Status | Notes                                                                                                                                                           |
+| ---- | --------------------------------------------------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-01 | README with architecture diagram, screenshots, demo video | P3       | To do  |                                                                                                                                                                 |
+| R-02 | Icon and branding                                         | P3       | Done   | 2026-12-10, moved up by the owner. Concept A "Condense" (D20): `assets/icon.svg`, PNGs in `public/icon/`. Store screenshots and promo tiles still to do (R-04). |
+| R-03 | Privacy policy and license                                | P3       | To do  | License is open.                                                                                                                                                |
+| R-04 | Chrome Web Store package and listing                      | P3       | To do  | Owner approval for fees.                                                                                                                                        |

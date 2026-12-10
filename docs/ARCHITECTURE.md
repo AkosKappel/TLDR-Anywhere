@@ -19,8 +19,12 @@ src/
     extraction/          text normalization (selection and Readability later)
     ui/place-popup.ts    keeps the popup near the selection and inside the viewport
   styles.css             Tailwind entry
+public/icon/             16, 32, 48 and 128 px PNGs; WXT adds them to the manifest
+assets/icon.svg          icon source (D20)
 docs/                    specification, decisions, features, research
 ```
+
+To change the icon, edit `assets/icon.svg` and render each size by drawing the SVG on a canvas in Chrome (the 128 px size with 16 px padding), then save the PNGs to `public/icon/`. A file:// SVG taints the canvas, so load it as a data URL.
 
 WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoints/`. Generated output goes to `.wxt/` (types) and `.output/` (builds); neither is committed.
 
