@@ -12,6 +12,7 @@ src/
     article.content.ts   runtime-injected on toolbar click: main article to summary popup (F06, D22)
     selection.content.ts registered for allowed sites: floating TL;DR button (F02, D21)
     options/             options page: summary mode and theme (F11, D23)
+    eval/                unlisted eval.html: runs the evaluation set on the real engine (A-05, D25)
   components/
     SummaryPopup.tsx     in-page popup (F04), mounted in a WXT shadow root
     summary-popup.css    its plain CSS in px, inlined into the shadow root (D19)
@@ -22,7 +23,8 @@ src/
     ai/chunking.ts       splits long text into parts within the input limit (D24)
     ai/grounding.ts      warns when a summary may follow embedded instructions (D16)
     ai/errors.ts         maps API errors to short user messages and retry
-    ai/fixtures.ts       synthetic test texts with key facts (from the M0 spike)
+    ai/fixtures.ts       evaluation set: 26 synthetic texts with key facts and expected terms (D25)
+    eval/score.ts        automatic checks for an evaluation run: term coverage, length, grounding warning
     extraction/          text normalization; article.ts: Readability on a cloned document (D22)
     ui/place-popup.ts    keeps the popup and button near the selection and inside the viewport
     ui/show-summary.tsx  runs the engine in the page and drives the popup (D15)
@@ -62,3 +64,11 @@ Chrome Summarizer API (Gemini Nano), called from the content script (D07, D15). 
 | Format     | Prettier                                                                       |
 | Unit tests | Vitest, files next to the code (`*.test.ts`); WXT plugin with a fake `browser` |
 | CI         | GitHub Actions: `pnpm check`, `pnpm build`                                     |
+
+## Evaluation
+
+`src/lib/ai/fixtures.ts` is the evaluation set (D25) and `src/lib/eval/score.ts` scores a summary against it. To run it on the real engine:
+
+1. `pnpm build`, then in Chrome open `chrome://extensions`, enable Developer mode and choose **Load unpacked** with `.output/chrome-mv3`.
+2. Open `chrome-extension://<extension id>/eval.html` and click **Run evaluation**. It runs 26 fixtures in 4 modes, one at a time.
+3. Copy the Markdown report from the page and download the JSON. Add the GPU and RAM by hand: the page only reports the user agent and core count.

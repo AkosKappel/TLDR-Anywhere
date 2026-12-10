@@ -6,32 +6,33 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 
 ## Register
 
-| ID  | Decision                                                                | Status    | Date       |
-| --- | ----------------------------------------------------------------------- | --------- | ---------- |
-| D01 | Name: TLDR Anywhere                                                     | Confirmed | 2026-12-09 |
-| D02 | Tagline: Summarize anything, anywhere.                                  | Confirmed | 2026-12-09 |
-| D03 | Browser extension with the feature set in SPEC.md section 3             | Confirmed | 2026-12-09 |
-| D04 | Portfolio project with real everyday utility                            | Confirmed | 2026-12-09 |
-| D05 | Free-first, local-first, no mandatory backend or account                | Proposed  | 2026-12-09 |
-| D06 | Chrome desktop first, Manifest V3, WXT, TypeScript, React, Tailwind CSS | Adopted   | 2026-12-09 |
-| D07 | Chrome Summarizer API (Gemini Nano) is the only engine                  | Confirmed | 2026-12-09 |
-| D08 | Alt+S default shortcut, configurable where supported                    | Proposed  | 2026-12-09 |
-| D09 | One sentence, Short, Key points and Detailed summary modes              | Confirmed | 2026-12-10 |
-| D10 | Start with selected-text summarization, then expand                     | Proposed  | 2026-12-09 |
-| D11 | pnpm (pinned via `packageManager`) and Node 24                          | Adopted   | 2026-12-09 |
-| D12 | Oxlint with type-aware rules instead of ESLint; TypeScript 7            | Adopted   | 2026-12-09 |
-| D13 | Documentation in `docs/` with one file per concern, all tracked in Git  | Adopted   | 2026-12-09 |
-| D14 | Transformers.js on CPU (WASM) is not the default engine                 | Confirmed | 2026-12-09 |
-| D15 | Inference runs in the content script                                    | Confirmed | 2026-12-09 |
-| D16 | Grounding check warns when a summary may follow embedded instructions   | Confirmed | 2026-12-09 |
-| D17 | Modes map to Chrome tldr short/medium, key-points medium, tldr long     | Proposed  | 2026-12-10 |
-| D18 | activeTab by default; floating button only on sites the user allows     | Confirmed | 2026-12-09 |
-| D19 | In-page UI uses plain CSS in px inside the shadow root, not Tailwind    | Adopted   | 2026-12-10 |
-| D20 | Icon: concept A \"Condense\", purple square, many lines become one      | Confirmed | 2026-12-10 |
-| D21 | Floating button allowed per site from the toolbar icon's menu           | Proposed  | 2026-12-10 |
-| D22 | Article extraction: Readability on a clone, plain text, 50-word minimum | Proposed  | 2026-12-10 |
-| D23 | Preferences: options page, `storage` permission, popup remembers mode   | Confirmed | 2026-12-10 |
-| D24 | Long text: split to the input quota, key points per part, then summary  | Proposed  | 2026-12-10 |
+| ID  | Decision                                                                 | Status    | Date       |
+| --- | ------------------------------------------------------------------------ | --------- | ---------- |
+| D01 | Name: TLDR Anywhere                                                      | Confirmed | 2026-12-09 |
+| D02 | Tagline: Summarize anything, anywhere.                                   | Confirmed | 2026-12-09 |
+| D03 | Browser extension with the feature set in SPEC.md section 3              | Confirmed | 2026-12-09 |
+| D04 | Portfolio project with real everyday utility                             | Confirmed | 2026-12-09 |
+| D05 | Free-first, local-first, no mandatory backend or account                 | Proposed  | 2026-12-09 |
+| D06 | Chrome desktop first, Manifest V3, WXT, TypeScript, React, Tailwind CSS  | Adopted   | 2026-12-09 |
+| D07 | Chrome Summarizer API (Gemini Nano) is the only engine                   | Confirmed | 2026-12-09 |
+| D08 | Alt+S default shortcut, configurable where supported                     | Proposed  | 2026-12-09 |
+| D09 | One sentence, Short, Key points and Detailed summary modes               | Confirmed | 2026-12-10 |
+| D10 | Start with selected-text summarization, then expand                      | Proposed  | 2026-12-09 |
+| D11 | pnpm (pinned via `packageManager`) and Node 24                           | Adopted   | 2026-12-09 |
+| D12 | Oxlint with type-aware rules instead of ESLint; TypeScript 7             | Adopted   | 2026-12-09 |
+| D13 | Documentation in `docs/` with one file per concern, all tracked in Git   | Adopted   | 2026-12-09 |
+| D14 | Transformers.js on CPU (WASM) is not the default engine                  | Confirmed | 2026-12-09 |
+| D15 | Inference runs in the content script                                     | Confirmed | 2026-12-09 |
+| D16 | Grounding check warns when a summary may follow embedded instructions    | Confirmed | 2026-12-09 |
+| D17 | Modes map to Chrome tldr short/medium, key-points medium, tldr long      | Proposed  | 2026-12-10 |
+| D18 | activeTab by default; floating button only on sites the user allows      | Confirmed | 2026-12-09 |
+| D19 | In-page UI uses plain CSS in px inside the shadow root, not Tailwind     | Adopted   | 2026-12-10 |
+| D20 | Icon: concept A \"Condense\", purple square, many lines become one       | Confirmed | 2026-12-10 |
+| D21 | Floating button allowed per site from the toolbar icon's menu            | Proposed  | 2026-12-10 |
+| D22 | Article extraction: Readability on a clone, plain text, 50-word minimum  | Proposed  | 2026-12-10 |
+| D23 | Preferences: options page, `storage` permission, popup remembers mode    | Confirmed | 2026-12-10 |
+| D24 | Long text: split to the input quota, key points per part, then summary   | Proposed  | 2026-12-10 |
+| D25 | Evaluation: synthetic set, automatic term checks, harness page in Chrome | Proposed  | 2026-12-10 |
 
 ## Log
 
@@ -103,3 +104,7 @@ Owner decision: settings live on an extension options page (`options_ui`, opened
 ### 2026-12-10: D24, long text (A-01)
 
 When the text is over the session's `inputQuota` (less a 10% margin), `splitToFit` in `src/lib/ai/chunking.ts` splits it into parts on paragraphs, then sentences, then words, sized with `measureInputUsage`. Each part is summarized as 7 key points (`key-points` long), the key points are joined, and the result is summarized in the requested mode, which streams into the popup. If the joined key points are still too long this repeats, at most 3 rounds; after that, or for a single word over the limit, the popup shows "too long". Nothing is cut silently (SPEC section 6). Both members exist on `Summarizer.prototype` in Chrome 156 (checked in the Claude desktop app's browser pane). They come from the writing-assistance-apis explainer; the Chrome docs page does not mention them. Without `inputQuota` the text is never split; without `measureInputUsage` the size is estimated as 1 token per 3 characters. Alternatives: `key-points` long rather than `tldr` per part, because bullets keep separate facts and numbers; summarizing parts in parallel, not done because parallel calls share one on-device model and their speed is not measured; the explainer's suggestion of catching `QuotaExceededError` instead of measuring, rejected because splitting needs sizes. The actual quota and timing on the owner's hardware are not measured yet.
+
+### 2026-12-10: D25, evaluation set and harness (A-05)
+
+The set is 26 synthetic texts in `src/lib/ai/fixtures.ts`: news, a study abstract, a review, a recipe, notices, an email, terms of service, an opinion piece, release notes, a forum thread, a support chat, meeting notes, a court ruling, a job ad, a 600-word explainer and a two-sentence notice. They cover the SPEC section 10 cases: negations, numbers, uncertainty and three texts with instructions aimed at AI tools (one paraphrased, which the grounding check is known to miss), plus an article about prompt injection that the check is known to flag. Synthetic rather than copied web text, so the set has no copyright or privacy questions and every fact is known. Each fixture has key facts for a human read and expected terms for an automatic score (`src/lib/eval/score.ts`): term coverage, length against the mode's target, and whether the grounding warning is right. Terms are a proxy: a summary can contain "not" and still get the negation wrong, so faithfulness is judged by reading the outputs. Alternatives: a second model as judge, rejected for the same reasons as in D16; a Playwright runner as in the spike, not built because Gemini Nano is not available in Playwright's Chromium here (S-01), so the owner runs the unlisted page `eval.html` in desktop Chrome. The page ships in the build like the spike's did; remove or exclude it before packaging (R-04). Long text (A-01) is not in the set: the longest fixture is under the 9,216-token quota.
