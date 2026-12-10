@@ -7,7 +7,7 @@ import type { Theme } from '@/lib/preferences';
 import { placePopup, type Box } from '@/lib/ui/place-popup';
 
 export type PopupState =
-  | { status: 'loading' }
+  | { status: 'loading'; part?: number; total?: number }
   | { status: 'setup'; onDownload: () => void }
   | { status: 'downloading'; progress: number }
   | { status: 'unavailable' }
@@ -152,7 +152,9 @@ export function SummaryPopup(props: {
       <p className="status" role="status">
         {state.status === 'done' && state.warning
           ? 'Summary ready, with a warning.'
-          : statusText[state.status]}
+          : state.status === 'loading' && state.part
+            ? `Long text: summarizing part ${state.part} of ${state.total}…`
+            : statusText[state.status]}
       </p>
       {state.status === 'done' && state.warning && (
         <p className="warning">{warningText[state.warning]}</p>

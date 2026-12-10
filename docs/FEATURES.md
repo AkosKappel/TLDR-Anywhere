@@ -17,7 +17,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F09 | Copy, regenerate and dismiss                   | M1/M2     | Partial |
 | F10 | Loading, model setup, progress and errors      | M1/M2     | Partial |
 | F11 | Light/dark mode and preferences                | M2        | Partial |
-| F12 | Long-text chunking and hierarchical summaries  | M3        | Planned |
+| F12 | Long-text chunking and hierarchical summaries  | M3        | Partial |
 | F13 | Local inference optimization and model caching | M3        | Planned |
 | F14 | Multilingual support where validated           | M3        | Planned |
 | F15 | Repeated-summary caching                       | M3        | Planned |
@@ -54,7 +54,7 @@ Entry template, newest last:
 
 - **Behavior:** if Chrome still needs its AI model, the popup explains the one-time download (about 4 GB) and offers **Download model**, then shows a progress bar. Unsupported devices get the hardware requirements. Errors say what to do (shorter selection, English text, another page) and offer **Try again** when it can help. Clicking outside, Escape or × closes the popup and cancels the request; a model download already running continues in Chrome.
 - **Code:** `src/lib/ui/show-summary.tsx`, `src/components/SummaryPopup.tsx`, `src/lib/ai/errors.ts`, `src/lib/ai/chrome-summarizer.ts` (download progress).
-- **Limits:** no long-text chunking yet (A-01), so long selections and articles fail with "too long". Model state is not shown outside the popup.
+- **Limits:** text too long even after splitting (A-01, D24) fails with "too long". Model state is not shown outside the popup.
 - **Verified by:** unit tests for error mapping and download progress; owner run in Chrome 158: summary, click-outside dismiss, too-long selection and cancel during loading. Setup, download and unsupported states not checked manually.
 
 ### C-07: Streaming summaries (2026-12-10)
@@ -89,7 +89,7 @@ Entry template, newest last:
 
 - **Behavior:** click the toolbar icon. The page's main article (not menus, sidebars, footers or Reddit comments) is summarized in the popup at the top right of the window, whatever is selected. If no article is found, the popup says to select text and use the right-click menu.
 - **Code:** `src/lib/extraction/article.ts` (Readability on a clone, D22), `src/entrypoints/article.content.ts`, `src/entrypoints/background.ts` (toolbar click).
-- **Limits:** no chunking yet (A-01): long articles fail with "The text is too long". The Wikipedia page "Nuclear chain reaction" extracts to 5,376 words, which is likely over Chrome's input limit (not measured). Image captions and "External links" lists are included. Dynamic pages are read as they are at the click.
+- **Limits:** long articles are summarized in parts (F12), which is slower. The Wikipedia page "Nuclear chain reaction" extracts to 5,376 words. Image captions and "External links" lists are included. Dynamic pages are read as they are at the click.
 - **Verified by:** unit tests on synthetic news and new-Reddit pages (article kept with paragraph breaks; navigation, sidebar, footer and comments dropped; page unchanged; no article gives null). Extraction run on the real Wikipedia page above in jsdom: no navigation or footer text. Real Reddit pages not checked (Reddit refuses scripted fetches). Not yet run in Chrome.
 
 ### F08: Short, Key points and Detailed modes (2026-12-10, C-03)
@@ -112,3 +112,10 @@ Entry template, newest last:
 - **Code:** `src/entrypoints/options/`, `src/lib/preferences.ts`, `src/components/summary-popup.css` (`light-dark()` colors), `src/lib/ui/show-summary.tsx`.
 - **Limits:** the theme applies when a popup opens, not to one already open. The floating TL;DR button has one color in both themes.
 - **Verified by:** unit tests for reading, validating and saving preferences (fake `browser`) and for the One sentence mapping; `pnpm check` and `pnpm build` (manifest has `storage` and `options_ui`). Not yet run in Chrome.
+
+### F12: Long text in parts (2026-12-10, A-01)
+
+- **Behavior:** text over Chrome's input limit is split into parts on paragraph and sentence boundaries. The popup shows "Long text: summarizing part 2 of 5…" while each part becomes key points, then the final summary streams in as usual. Works for selections and the toolbar's article summary, in every mode.
+- **Code:** `src/lib/ai/chunking.ts` (splitting), `src/lib/ai/chrome-summarizer.ts` (rounds, D24), `src/components/SummaryPopup.tsx` (part progress).
+- **Limits:** each part is a separate model call, so long pages take several times longer; timing is not measured. Text still too long after 3 rounds fails with "too long". Facts can be lost between the key points of a part and the final summary; the grounding check (D16) still compares the final summary with the full text.
+- **Verified by:** unit tests for splitting (no text dropped or reordered, every part within the limit) and for the adapter's rounds with a stubbed API (part calls, progress, final summary, too-long failure). `inputQuota` and `measureInputUsage` exist in Chrome 156. Not yet run on a long page in Chrome.

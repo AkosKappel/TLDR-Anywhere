@@ -31,6 +31,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D21 | Floating button allowed per site from the toolbar icon's menu           | Proposed  | 2026-12-10 |
 | D22 | Article extraction: Readability on a clone, plain text, 50-word minimum | Proposed  | 2026-12-10 |
 | D23 | Preferences: options page, `storage` permission, popup remembers mode   | Confirmed | 2026-12-10 |
+| D24 | Long text: split to the input quota, key points per part, then summary  | Proposed  | 2026-12-10 |
 
 ## Log
 
@@ -98,3 +99,7 @@ Owner decision. The owner asked for a format setting with "bullets, one short se
 ### 2026-12-10: D23, preferences (C-05)
 
 Owner decision: settings live on an extension options page (`options_ui`, opened from the toolbar icon's right-click menu or `chrome://extensions`), not in the popup, which keeps the popup small. Two settings: summary mode and theme (same as system, light, dark). The mode setting is also the last mode chosen in a popup: there is one value, not a default plus a remembered mode. Preferences are in `chrome.storage.local` through WXT storage, which needs the `storage` permission (no install warning). The popup's colors use CSS `light-dark()`, so the theme is one `color-scheme` value on the popup. Unit tests use WXT's Vitest plugin and its fake `browser`.
+
+### 2026-12-10: D24, long text (A-01)
+
+When the text is over the session's `inputQuota` (less a 10% margin), `splitToFit` in `src/lib/ai/chunking.ts` splits it into parts on paragraphs, then sentences, then words, sized with `measureInputUsage`. Each part is summarized as 7 key points (`key-points` long), the key points are joined, and the result is summarized in the requested mode, which streams into the popup. If the joined key points are still too long this repeats, at most 3 rounds; after that, or for a single word over the limit, the popup shows "too long". Nothing is cut silently (SPEC section 6). Both members exist on `Summarizer.prototype` in Chrome 156 (checked in the Claude desktop app's browser pane). They come from the writing-assistance-apis explainer; the Chrome docs page does not mention them. Without `inputQuota` the text is never split; without `measureInputUsage` the size is estimated as 1 token per 3 characters. Alternatives: `key-points` long rather than `tldr` per part, because bullets keep separate facts and numbers; summarizing parts in parallel, not done because parallel calls share one on-device model and their speed is not measured; the explainer's suggestion of catching `QuotaExceededError` instead of measuring, rejected because splitting needs sizes. The actual quota and timing on the owner's hardware are not measured yet.

@@ -30,6 +30,28 @@ function stubApi(state = 'available') {
   return { api, summarize };
 }
 
+// Quota in words: 10, so 9 with the margin.
+function stubLimitedApi(summarizeText: (text: string) => string) {
+  const summarize = vi.fn<(text: string) => ReadableStream<string>>((text) =>
+    streamOf([summarizeText(text)]),
+  );
+  const session = {
+    summarizeStreaming: summarize,
+    destroy: vi.fn<() => void>(),
+    inputQuota: 10,
+    measureInputUsage: async (text: string) =>
+      text.split(/\s+/).filter(Boolean).length,
+  };
+  const api = {
+    availability: vi.fn<() => Promise<string>>(async () => 'available'),
+    create: vi.fn<
+      (options: { type: string; length: string }) => Promise<typeof session>
+    >(async () => session),
+  };
+  vi.stubGlobal('Summarizer', api);
+  return { api, summarize };
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -166,5 +188,42 @@ describe('createChromeSummarizer', () => {
     ).rejects.toThrow('cancelled');
     await engine.summarize({ text: 'a', mode: 'short' });
     expect(api.create).toHaveBeenCalledTimes(1);
+  });
+
+  describe('long text', () => {
+    const long = 'a b c d e\n\nf g h i j\n\nk l m n o';
+
+    it('summarizes each part as key points, then the joined parts', async () => {
+      let count = 0;
+      const { api, summarize } = stubLimitedApi(() => `s${++count}`);
+      const onPart = vi.fn<(part: number, total: number) => void>();
+      const result = await createChromeSummarizer().summarize(
+        { text: long, mode: 'short' },
+        { onPart },
+      );
+      expect(api.create.mock.calls.map(([o]) => [o.type, o.length])).toEqual([
+        ['tldr', 'medium'],
+        ['key-points', 'long'],
+      ]);
+      expect(summarize.mock.calls.map(([text]) => text)).toEqual([
+        'a b c d e',
+        'f g h i j',
+        'k l m n o',
+        's1\n\ns2\n\ns3',
+      ]);
+      expect(onPart.mock.calls).toEqual([
+        [1, 3],
+        [2, 3],
+        [3, 3],
+      ]);
+      expect(result.text).toBe('s4');
+    });
+
+    it('fails as too long when summaries do not get shorter', async () => {
+      stubLimitedApi((text) => text);
+      await expect(
+        createChromeSummarizer().summarize({ text: long, mode: 'short' }),
+      ).rejects.toMatchObject({ name: 'QuotaExceededError' });
+    });
   });
 });

@@ -7,6 +7,7 @@ import type {
   SummaryMode,
   SummaryRequest,
 } from './types';
+import { splitToFit } from './chunking';
 
 // Minimal typing for Chrome's built-in Summarizer API, which TypeScript's DOM
 // library does not include yet.
@@ -17,6 +18,9 @@ interface NativeSummarizer {
     options?: { signal?: AbortSignal },
   ): ReadableStream<string>;
   destroy(): void;
+  // Input limit and size in tokens (writing-assistance-apis explainer).
+  inputQuota?: number;
+  measureInputUsage?(text: string): Promise<number>;
 }
 interface NativeSummarizerOptions {
   type: 'tldr' | 'key-points';
@@ -39,10 +43,13 @@ declare global {
 
 // SPEC section 3: Short is 2 to 3 sentences, Key points 3 to 5 bullets.
 // Chrome's lengths: tldr short/medium/long = 1/3/5 sentences, key-points = 3/5/7.
+// `part`: each part of a long text becomes 7 key points, which are then
+// summarized in the requested mode (A-01).
 const modes: Record<
-  SummaryMode,
+  SummaryMode | 'part',
   Pick<NativeSummarizerOptions, 'type' | 'length'>
 > = {
+  part: { type: 'key-points', length: 'long' },
   'one-sentence': { type: 'tldr', length: 'short' },
   short: { type: 'tldr', length: 'medium' },
   'key-points': { type: 'key-points', length: 'medium' },
@@ -50,7 +57,7 @@ const modes: Record<
 };
 
 function nativeOptions(
-  mode: SummaryMode,
+  mode: SummaryMode | 'part',
   language = 'en',
 ): NativeSummarizerOptions {
   return {
@@ -61,9 +68,80 @@ function nativeOptions(
   };
 }
 
+// Rounds of summarizing parts before giving up on a text as too long.
+const maxRounds = 3;
+
+// 10% below the limit leaves room for separators and for tokens that merge
+// where parts are joined. Without a reported limit, text is never split.
+function budget(session: NativeSummarizer): number {
+  return Math.floor((session.inputQuota ?? Infinity) * 0.9);
+}
+
+function measure(session: NativeSummarizer, text: string): Promise<number> {
+  // ponytail: about 4 characters per English token; 3 errs on the safe side.
+  return session.measureInputUsage
+    ? session.measureInputUsage(text)
+    : Promise.resolve(Math.ceil(text.length / 3));
+}
+
 export function createChromeSummarizer(): Summarizer {
   // Creating a session took 2 to 9 s in the spike, so keep one per mode and language.
   const sessions = new Map<string, Promise<NativeSummarizer>>();
+
+  function getSession(
+    api: NativeSummarizerStatic,
+    mode: SummaryMode | 'part',
+    language: string,
+    onDownloadProgress?: (fraction: number) => void,
+  ): Promise<NativeSummarizer> {
+    const key = `${mode}:${language}`;
+    let session = sessions.get(key);
+    if (!session) {
+      // Creating may start the model download, which needs a user gesture.
+      // No signal here: Chrome destroys a session when its create() signal
+      // aborts, and this one outlives the popup that created it.
+      session = api.create({
+        ...nativeOptions(mode, language),
+        // Chrome reports `loaded` as a fraction from 0 to 1.
+        monitor: (monitor) =>
+          monitor.addEventListener('downloadprogress', (event) => {
+            if ('loaded' in event && typeof event.loaded === 'number') {
+              onDownloadProgress?.(event.loaded);
+            }
+          }),
+      });
+      sessions.set(key, session);
+      void session.catch(() => sessions.delete(key));
+    }
+    return session;
+  }
+
+  async function read(
+    session: NativeSummarizer,
+    key: string,
+    text: string,
+    signal?: AbortSignal,
+    onText?: (textSoFar: string) => void,
+  ): Promise<string> {
+    let result = '';
+    try {
+      const reader = session.summarizeStreaming(text, { signal }).getReader();
+      // Chrome streams new pieces of text, not the text so far.
+      for (
+        let chunk = await reader.read();
+        !chunk.done;
+        chunk = await reader.read()
+      ) {
+        result += chunk.value;
+        onText?.(result);
+      }
+    } catch (error) {
+      // A failed session may be unusable; the next request creates a new one.
+      if (!signal?.aborted) sessions.delete(key);
+      throw error;
+    }
+    return result;
+  }
 
   return {
     async availability(): Promise<EngineAvailability> {
@@ -79,48 +157,56 @@ export function createChromeSummarizer(): Summarizer {
     },
 
     async summarize(request: SummaryRequest, options: SummarizeOptions = {}) {
-      const { signal, onDownloadProgress, onText } = options;
+      const { signal, onDownloadProgress, onText, onPart } = options;
       const api = globalThis.Summarizer;
       if (!api) throw new Error('The Chrome Summarizer API is not available.');
       const start = performance.now();
-      const key = `${request.mode}:${request.language ?? 'en'}`;
-      let session = sessions.get(key);
-      if (!session) {
-        // Creating may start the model download, which needs a user gesture.
-        // No signal here: Chrome destroys a session when its create() signal
-        // aborts, and this one outlives the popup that created it.
-        session = api.create({
-          ...nativeOptions(request.mode, request.language),
-          // Chrome reports `loaded` as a fraction from 0 to 1.
-          monitor: (monitor) =>
-            monitor.addEventListener('downloadprogress', (event) => {
-              if ('loaded' in event && typeof event.loaded === 'number') {
-                onDownloadProgress?.(event.loaded);
-              }
-            }),
-        });
-        sessions.set(key, session);
-        void session.catch(() => sessions.delete(key));
-      }
-      let text = '';
-      try {
-        const reader = (await session)
-          .summarizeStreaming(request.text, { signal })
-          .getReader();
-        // Chrome streams new pieces of text, not the text so far.
-        for (
-          let chunk = await reader.read();
-          !chunk.done;
-          chunk = await reader.read()
-        ) {
-          text += chunk.value;
-          onText?.(text);
+      const language = request.language ?? 'en';
+      const final = await getSession(
+        api,
+        request.mode,
+        language,
+        onDownloadProgress,
+      );
+      let input = request.text;
+      // Too long for one call: summarize each part as key points, then
+      // summarize those, until the text fits (SPEC section 6).
+      for (
+        let round = 0;
+        (await measure(final, input)) > budget(final);
+        round++
+      ) {
+        if (round === maxRounds) {
+          throw new DOMException(
+            'The text is too long to summarize.',
+            'QuotaExceededError',
+          );
         }
-      } catch (error) {
-        // A failed session may be unusable; the next request creates a new one.
-        if (!signal?.aborted) sessions.delete(key);
-        throw error;
+        const part = await getSession(
+          api,
+          'part',
+          language,
+          onDownloadProgress,
+        );
+        const parts = await splitToFit(
+          input,
+          (text) => measure(part, text),
+          budget(part),
+        );
+        const summaries: string[] = [];
+        for (const [index, text] of parts.entries()) {
+          onPart?.(index + 1, parts.length);
+          summaries.push(await read(part, `part:${language}`, text, signal));
+        }
+        input = summaries.join('\n\n');
       }
+      const text = await read(
+        final,
+        `${request.mode}:${language}`,
+        input,
+        signal,
+        onText,
+      );
       return {
         text,
         engine: 'chrome-summarizer',

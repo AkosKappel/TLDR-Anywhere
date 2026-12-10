@@ -117,6 +117,7 @@ export async function showSummary(
                 : { status: 'loading' },
             ),
           onText: (soFar) => show({ status: 'streaming', text: soFar }),
+          onPart: (part, total) => show({ status: 'loading', part, total }),
         },
       );
       show({

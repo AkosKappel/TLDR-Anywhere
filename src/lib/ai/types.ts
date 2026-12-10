@@ -22,6 +22,8 @@ export interface SummarizeOptions {
   onDownloadProgress?: (fraction: number) => void;
   // The summary so far, called as the engine generates it.
   onText?: (textSoFar: string) => void;
+  // Long text is summarized in parts first: called as each part starts.
+  onPart?: (part: number, total: number) => void;
 }
 
 export interface Summarizer {

@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-10.
 
 ## Work queue
 
-Next: check C-01 to C-05 in Chrome (M2 exit criteria), then M3 starting with chunking (A-01). Long articles need chunking (A-01) before the toolbar summary is useful on them. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: check C-01 to C-05 and A-01 in Chrome (M2 exit criteria, the real input quota and timing on a long page), then A-05 (evaluation set) so the modes and D17 can be tuned. Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -49,13 +49,13 @@ Next: check C-01 to C-05 in Chrome (M2 exit criteria), then M3 starting with chu
 
 ## M3: Advanced AI and polish
 
-| ID   | Task                                                 | Priority | Status | Notes                   |
-| ---- | ---------------------------------------------------- | -------- | ------ | ----------------------- |
-| A-01 | Chunking and hierarchical summarization (F12)        | P2       | To do  | No silent truncation.   |
-| A-02 | Model caching and optimization (F13)                 | P2       | To do  |                         |
-| A-03 | Multilingual support where validated (F14)           | P2       | To do  |                         |
-| A-04 | Opt-in bounded summary cache (F15)                   | P2       | To do  | Clearable, no raw text. |
-| A-05 | Evaluation set of 20 to 30 examples and report (F16) | P2       | To do  | Real measurements only. |
+| ID   | Task                                                 | Priority | Status | Notes                                                                                                                                                     |
+| ---- | ---------------------------------------------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-01 | Chunking and hierarchical summarization (F12)        | P2       | Done   | 2026-12-10. Split to the input quota, key points per part, up to 3 rounds (D24). Unit-tested with a stubbed API; quota and timing not measured in Chrome. |
+| A-02 | Model caching and optimization (F13)                 | P2       | To do  |                                                                                                                                                           |
+| A-03 | Multilingual support where validated (F14)           | P2       | To do  |                                                                                                                                                           |
+| A-04 | Opt-in bounded summary cache (F15)                   | P2       | To do  | Clearable, no raw text.                                                                                                                                   |
+| A-05 | Evaluation set of 20 to 30 examples and report (F16) | P2       | To do  | Real measurements only.                                                                                                                                   |
 
 ## M4: Portfolio and release
 
