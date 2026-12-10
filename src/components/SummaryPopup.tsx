@@ -11,7 +11,12 @@ export type PopupState =
   | { status: 'downloading'; progress: number }
   | { status: 'unavailable' }
   | { status: 'streaming'; text: string }
-  | { status: 'done'; text: string; warning?: GroundingWarning }
+  | {
+      status: 'done';
+      text: string;
+      warning?: GroundingWarning;
+      onRegenerate: () => void;
+    }
   | { status: 'error'; message: string; onRetry?: () => void };
 
 export interface ModeSwitch {
@@ -50,6 +55,18 @@ export function SummaryPopup(props: {
 }) {
   const { state, anchor, onClose, modes } = props;
   const ref = useRef<HTMLDivElement>(null);
+  const summary = state.status === 'done' ? state.text : '';
+  // Remembers which summary the result is for, so a new summary resets it.
+  const [copy, setCopy] = useState({ text: '', result: 'idle' });
+  const copied = copy.text === summary ? copy.result : 'idle';
+
+  const copySummary = () => {
+    // Can fail on http pages or where the page's policy blocks the clipboard.
+    navigator.clipboard.writeText(summary).then(
+      () => setCopy({ text: summary, result: 'copied' }),
+      () => setCopy({ text: summary, result: 'failed' }),
+    );
+  };
   const [position, setPosition] = useState({
     top: anchor.bottom,
     left: anchor.left,
@@ -139,6 +156,25 @@ export function SummaryPopup(props: {
       )}
       {(state.status === 'streaming' || state.status === 'done') && (
         <p className="summary">{state.text}</p>
+      )}
+      {state.status === 'done' && (
+        <div className="actions">
+          <button type="button" className="action" onClick={copySummary}>
+            {copied === 'copied' ? 'Copied' : 'Copy'}
+          </button>
+          <button
+            type="button"
+            className="action secondary"
+            onClick={state.onRegenerate}
+          >
+            Regenerate
+          </button>
+        </div>
+      )}
+      {copied === 'failed' && (
+        <p className="status" role="alert">
+          This page blocks copying. Select the summary and press Ctrl+C.
+        </p>
       )}
       {state.status === 'setup' && (
         <>

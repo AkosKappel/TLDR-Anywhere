@@ -14,7 +14,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F06 | Toolbar icon summarizes the current article    | M2        | Partial |
 | F07 | Full article extraction                        | M2        | Partial |
 | F08 | Short, Key points and Detailed modes           | M2        | Partial |
-| F09 | Copy, regenerate and dismiss                   | M1/M2     | Planned |
+| F09 | Copy, regenerate and dismiss                   | M1/M2     | Partial |
 | F10 | Loading, model setup, progress and errors      | M1/M2     | Partial |
 | F11 | Light/dark mode and preferences                | M2        | Planned |
 | F12 | Long-text chunking and hierarchical summaries  | M3        | Planned |
@@ -98,3 +98,10 @@ Entry template, newest last:
 - **Code:** `src/components/SummaryPopup.tsx` (buttons), `src/lib/ui/show-summary.tsx` (cancel and rerun), `src/lib/ai/chrome-summarizer.ts` (mode mapping, one session per mode).
 - **Limits:** the chosen mode is not remembered between popups (C-05). The first use of each mode creates a new Chrome session, which took 2 to 9 s in the spike. The format setting the owner asked for (bullets, one short sentence) is part of C-05.
 - **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome, so how different the three modes' outputs are is not checked.
+
+### F09: Copy and regenerate (2026-12-10, C-04)
+
+- **Behavior:** a finished summary has **Copy** and **Regenerate** buttons. Copy puts the summary text on the clipboard and changes to "Copied". If the page blocks the clipboard, the popup says to select the summary and press Ctrl+C. Regenerate summarizes the same text again in the current mode. Dismiss and Try again shipped with M-06.
+- **Code:** `src/components/SummaryPopup.tsx`, `src/lib/ui/show-summary.tsx`.
+- **Limits:** copy uses `navigator.clipboard` from the content script, which needs an https page whose policy allows clipboard writes. Whether Regenerate gives a different summary is not checked: Chrome's Summarizer API has no setting for randomness.
+- **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome.

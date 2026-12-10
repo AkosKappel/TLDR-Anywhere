@@ -113,6 +113,7 @@ export async function showSummary(
         status: 'done',
         text: result.text,
         warning: checkGrounding(text, result.text),
+        onRegenerate: () => void run(),
       });
     } catch (error) {
       if (stale()) return;
