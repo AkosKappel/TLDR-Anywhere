@@ -35,6 +35,9 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D25 | Evaluation: synthetic set, automatic term checks, harness page in Chrome | Proposed  | 2026-12-10 |
 | D26 | Languages: detect with `chrome.i18n`, summarize in the text's language   | Proposed  | 2026-12-10 |
 | D27 | Summary cache: opt-in, 50 entries, hashed keys, no source text           | Proposed  | 2026-12-10 |
+| D28 | Floating button script holds only the button; summary code on click      | Adopted   | 2026-12-22 |
+| D29 | Browser tests: real extension in Chromium with a fake model              | Adopted   | 2026-12-22 |
+| D30 | Long-text parts are kept in tab memory and reused across modes           | Adopted   | 2026-12-22 |
 
 ## Log
 
@@ -118,3 +121,15 @@ SPEC section 3 asks for the source language when supported and a clear message o
 ### 2026-12-10: D27, summary cache (A-04)
 
 SPEC section 8 allows a summary cache only if it is opt-in, bounded and clearable, and avoids storing the source. The options page has "Remember summaries on this device", off by default. When on, a finished summary is saved in `chrome.storage.local` under a SHA-256 hash of mode, language and text, so the same text in the same mode shows the saved summary at once. The text itself is never stored; the summary is, and the options page says it can contain private details. The newest 50 summaries are kept. The options page shows the count and has a delete button, and turning the setting off deletes everything. Regenerate skips the saved summary and replaces it. Alternatives: caching in memory per tab only, rejected because the engine's session cache already covers the same page and the gain is across visits; a time limit, not added since 50 entries already bound it; storing a source excerpt to show what was cached, rejected as raw text persistence. `crypto.subtle` needs a secure context, so on `http://` pages nothing is cached. Two tabs saving at the same moment can drop one entry; acceptable for a cache.
+
+### 2026-12-22: D28, a small script for the floating button (C-09)
+
+`selection.js` runs on every page of an allowed site, and it carried React, the popup and the engine: 252 kB for a button that is often never clicked. It now has only the button (14 kB). A click sends one message to the background, which injects `summarize.js`, the script the shortcut and menu use. That script reads the selection itself, so the button must not clear it: it prevents the default of `mousedown`. Alternative: a dynamic `import()` from the content script, rejected because it needs the chunks listed as web-accessible, which lets pages detect the extension. Cost: the first click in a while waits for the service worker to start.
+
+### 2026-12-22: D29, browser tests (Q-01)
+
+Playwright loads the built extension in Chromium and fires the events behind each trigger. The model is a fake put into the content scripts' isolated world, so the tests cover everything but model output, the real input quota, timing, key conflicts and the permission prompt. The test build (`--mode e2e`) differs in the manifest by host access to one test address. Playwright is pinned to 1.66.0 because the owner's machine already has its Chromium build. Alternative: component tests in jsdom, rejected because layout, focus, shadow DOM and injection are what break.
+
+### 2026-12-22: D30, reusing long-text parts (A-02)
+
+The key points of each part (D24) do not depend on the mode, so the engine keeps those of the last text in memory and a mode switch makes one model call instead of all of them. Regenerate starts over, since a fact lost in a part would otherwise stay lost. Model caching itself needs no work: Chrome stores the model and sessions are already reused in a tab (C-07).

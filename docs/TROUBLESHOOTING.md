@@ -18,6 +18,10 @@ The project needs Node 24 (`.node-version`) and the pnpm version pinned in `pack
 
 Node 25 and later no longer bundle Corepack, so on a machine with a newer system Node, `corepack` and `pnpm` are not found. Use a version manager that reads `.node-version`, for example mise: run `mise settings add idiomatic_version_file_enable_tools node`, then `mise install`, then run `corepack enable` with Node 24 active. On PowerShell with oh-my-posh, put `mise activate pwsh` after the oh-my-posh init in your profile: oh-my-posh replaces the `prompt` function that mise hooks into, and Node silently falls back to the system install.
 
+### Browser tests fail with "Executable doesn't exist"
+
+Each Playwright version needs its own Chromium build. Run `pnpm exec playwright install chromium`, or pin `@playwright/test` to a version whose build is already in `~/.cache/ms-playwright`. The headless shell alone is not enough: extensions need the full Chromium.
+
 ## Chrome built-in AI
 
 ### `Summarizer` is undefined or `availability()` returns `unavailable`

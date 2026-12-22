@@ -29,6 +29,7 @@ Read `docs/SPEC.md` and `docs/BACKLOG.md` before starting work. Every change kee
 | `docs/TROUBLESHOOTING.md` | A problem took more than a few minutes to solve                         |
 | `docs/BACKLOG.md`         | Work starts or finishes: status, date and commit; keep stable IDs       |
 | `docs/research/`          | An investigation or benchmark finishes: `YYYY-MM-DD-topic.md`           |
+| `docs/PRIVACY.md`         | Permissions, stored data or network use change                          |
 | `README.md`               | Setup commands, features or known limitations change                    |
 
 ## Working rules

@@ -82,8 +82,8 @@ Entry template, newest last:
 
 - **Behavior:** select text, right-click and choose **Summarize with TLDR Anywhere**. The summary opens in the in-page popup (F04), as with Alt+S. Works on any page, with no site access needed.
 - **Code:** `src/entrypoints/background.ts` (menu item, injection shared with Alt+S), `src/entrypoints/summarize.content.ts`.
-- **Limits:** does not run on `chrome://` pages or the Chrome Web Store. Selections inside iframes are not read: the script runs in the top frame only, as with Alt+S.
-- **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome.
+- **Limits:** does not run on `chrome://` pages or the Chrome Web Store. Selections in frames from another site are not read; the toolbar icon then shows "!".
+- **Verified by:** browser test (Chromium, fake model). Not yet run in Chrome.
 
 ### F06 and F07: Toolbar icon summarizes the article (2026-12-10, C-02)
 
@@ -110,7 +110,7 @@ Entry template, newest last:
 
 - **Behavior:** right-click the toolbar icon and choose **Options**. Choose the summary mode popups open in (One sentence, Short, Key points, Detailed) and the theme (same as system, light, dark); each change saves at once. Choosing a mode in a popup also changes the saved mode. The popup has a fourth mode button, One sentence.
 - **Code:** `src/entrypoints/options/`, `src/lib/preferences.ts`, `src/components/summary-popup.css` (`light-dark()` colors), `src/lib/ui/show-summary.tsx`.
-- **Limits:** the theme applies when a popup opens, not to one already open. The floating TL;DR button has one color in both themes.
+- **Limits:** the theme applies when a popup opens, not to one already open, and not to the options page, which follows the system. The floating TL;DR button has one color in both themes.
 - **Verified by:** unit tests for reading, validating and saving preferences (fake `browser`) and for the One sentence mapping; `pnpm check` and `pnpm build` (manifest has `storage` and `options_ui`). Not yet run in Chrome.
 
 ### F12: Long text in parts (2026-12-10, A-01)
@@ -131,7 +131,7 @@ Entry template, newest last:
 
 - **Behavior:** on the options page, "Remember summaries on this device" (off by default). When on, summarizing the same text in the same mode again shows the saved summary at once; Regenerate makes a new one and saves it instead. Up to 50 summaries, newest kept. "Delete saved summaries (n)" deletes them all, and so does turning the setting off.
 - **Code:** `src/lib/summary-cache.ts`, `src/lib/ui/show-summary.tsx`, `src/entrypoints/options/main.tsx` (D27).
-- **Limits:** the popup does not say a summary came from the cache. Not available on `http://` pages (no `crypto.subtle`). A changed mode mapping still shows older saved summaries until they are deleted or regenerated.
+- **Limits:** not available on `http://` pages (no `crypto.subtle`). A changed mode mapping still shows older saved summaries until they are deleted or regenerated.
 - **Verified by:** unit tests with WXT's fake storage (hashed keys, no source text in storage, replace, the 50-entry limit, delete, malformed data) and preference parsing. Not run in Chrome.
 
 ### C-06: Movable summary panel (2026-12-22)
@@ -140,3 +140,30 @@ Entry template, newest last:
 - **Code:** `src/components/SummaryPopup.tsx` (pointer and key handlers), `src/lib/ui/place-popup.ts` (`clampPopup`, `nudge`), `src/components/summary-popup.css`.
 - **Limits:** the position is not remembered: the next panel opens at its selection again.
 - **Verified by:** unit tests for the limits and the arrow keys; the component driven by Playwright in headless Chromium on a test page (drag, growing summary, arrow keys without page scroll, drag past the edge, ×). Not yet run as an extension in Chrome.
+
+### Q-01: Browser tests (2026-12-22)
+
+- **Covers:** every trigger, the setup, unsupported and no-article states, mode switching, copy, regenerate focus, drag limits, small windows, long text in parts, German and Japanese pages, options, saved summaries and blocked pages, in the built extension with a fake model (D29). Not covered: model errors and the download progress bar in the browser (unit tests only). For F02 to F12, F14 and F15 this replaces "not yet run" for the extension's own behavior; the real model, its quota and timing still need Chrome.
+
+### C-08: Popup accessibility and robustness (2026-12-22)
+
+- **Behavior:** focus stays in the popup when a pressed button disappears (Regenerate, Try again, Download model) and returns to the page without scrolling it. Keys typed in the popup do not trigger the page's shortcuts, and Escape closes only the popup. Key points are a real list. The summary is marked with its own language and the popup with English, for screen readers. "Summary copied." and "Saved summary." are announced. The popup fits narrow and zoomed windows, its header stays in view while scrolling, and high contrast mode shows the chosen mode.
+- **Fixed:** two quick triggers could open two popups. A popup opened during a model download showed no progress. Closing a popup while its session was created still sent the text to the model.
+- **Verified by:** browser and unit tests; screenshots in light, dark and high contrast. Not checked with a screen reader.
+
+### C-09: Triggers (2026-12-22)
+
+- **Behavior:** Alt+S with nothing selected summarizes the article (SPEC section 3). Alt+S and the menu item also read selections inside frames of the same site. On pages where the extension cannot run, the toolbar icon shows "!" and its tooltip says so. The floating button's script went from 252 kB to 14 kB per page (D28).
+- **Limits:** in a small frame, the popup is limited to that frame.
+- **Verified by:** browser tests.
+
+### C-10: Options page (2026-12-22)
+
+- **Behavior:** shows the current shortcut, says when none is set, and links to Chrome's shortcut page.
+- **Fixed:** in dark mode the labels were almost invisible (light text on a white page).
+- **Verified by:** browser tests and a dark mode screenshot.
+
+### A-02: Faster long text, and Japanese (2026-12-22)
+
+- **Behavior:** switching mode on a long text reuses its parts (D30). Japanese articles and selections are recognized (words were counted by spaces) and long Japanese text splits on its own sentence marks.
+- **Verified by:** unit and browser tests with a fake model. Real time saved is not measured.

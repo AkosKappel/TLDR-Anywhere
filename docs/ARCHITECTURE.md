@@ -8,9 +8,9 @@ How the extension is built today. The target design is in [SPEC.md](SPEC.md) sec
 src/
   entrypoints/
     background.ts        service worker: Alt+S, context menu and toolbar injection, site menu, selection script registration
-    summarize.content.ts runtime-injected on Alt+S or Summarize menu: current selection to summary popup (D18)
-    article.content.ts   runtime-injected on toolbar click: main article to summary popup (F06, D22)
-    selection.content.ts registered for allowed sites: floating TL;DR button (F02, D21)
+    summarize.content.ts runtime-injected on Alt+S, Summarize menu or TL;DR button: current selection to summary popup (D18)
+    article.content.ts   runtime-injected on toolbar click, or Alt+S without a selection: main article to summary popup (F06, D22)
+    selection.content.ts registered for allowed sites: floating TL;DR button only, no summary code (F02, D21, D28)
     options/             options page: summary mode, theme and saved summaries (F11, F15, D23, D27)
     eval/                unlisted eval.html: runs the evaluation set on the real engine (A-05, D25)
   components/
@@ -26,9 +26,11 @@ src/
     ai/errors.ts         maps API errors to short user messages and retry
     ai/fixtures.ts       evaluation set: 26 synthetic texts with key facts and expected terms (D25)
     eval/score.ts        automatic checks for an evaluation run: term coverage, length, grounding warning
-    extraction/          text normalization; article.ts: Readability on a cloned document (D22)
+    extraction/          text normalization and word count; article.ts: Readability on a cloned document (D22)
     ui/place-popup.ts    keeps the popup and button near the selection and inside the viewport
+    ui/bullets.ts        turns bullet lines into list items
     ui/show-summary.tsx  runs the engine in the page and drives the popup (D15)
+    messages.ts          the one message: floating button to background
     site-access.ts       match pattern for one site's optional host permission
     preferences.ts       mode, theme and cache setting in chrome.storage.local (D23)
     summary-cache.ts     opt-in saved summaries, keyed by a hash of the text (D27)
@@ -48,7 +50,7 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 - Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18); `contextMenus` for the site toggle in the toolbar icon's menu (D21) and the Summarize item on selected text (F05); `storage` for preferences (D23).
 - Host permissions: none at install. `optional_host_permissions` covers `http` and `https`; the user grants one site at a time (D21). Both content scripts use WXT `registration: 'runtime'` without `matches`, so neither is in the manifest: the background registers `selection.js` for the granted sites.
 - Action: a toolbar icon with no popup. A click summarizes the page's article (F06); its right-click menu hosts the site toggle (D21).
-- Messaging: none. Each content script calls the engine itself; they share the session cache and the open popup through globals in the extension's isolated world.
+- Messaging: one message, from the floating button to the background, which then injects the summary script (D28). Content scripts call the engine themselves; they share the session cache and the open popup through globals in the extension's isolated world.
 - Commands: `summarize-selection`, suggested Alt+S.
 - Default extension CSP; no cross-origin isolation. The Transformers.js spike needed `'wasm-unsafe-eval'`, COOP/COEP and a bundled ONNX Runtime; all were removed in S-05 (D14).
 
