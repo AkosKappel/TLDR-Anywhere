@@ -15,6 +15,7 @@ interface Unit {
 const levels = [
   { split: /\n\n/, separator: '\n\n' },
   { split: /(?<=[.!?])\s+/, separator: ' ' },
+  { split: /(?<=[。！？])/, separator: '' }, // Japanese: no space between sentences
   { split: /\s+/, separator: ' ' },
 ];
 
@@ -29,7 +30,12 @@ async function units(
   if (size <= budget) return [{ text, size, separator }];
   const next = levels[level];
   // A single word over the limit: nothing left to split on.
-  if (!next) throw new Error('A single word is over the input limit.');
+  if (!next) {
+    throw new DOMException(
+      'A single word is over the input limit.',
+      'QuotaExceededError',
+    );
+  }
   const parts = text.split(next.split).filter(Boolean);
   const result: Unit[] = [];
   for (const [index, part] of parts.entries()) {

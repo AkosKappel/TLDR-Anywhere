@@ -18,6 +18,8 @@ export type EngineAvailability = 'ready' | 'setup-required' | 'unavailable';
 
 export interface SummarizeOptions {
   signal?: AbortSignal;
+  // Summarize every part of a long text again instead of reusing them.
+  fresh?: boolean;
   // Model download progress from 0 to 1, when summarizing starts a download.
   onDownloadProgress?: (fraction: number) => void;
   // The summary so far, called as the engine generates it.

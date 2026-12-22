@@ -41,6 +41,15 @@ describe('splitToFit', () => {
   it('fails instead of cutting a single word over the limit', async () => {
     await expect(
       splitToFit('supercalifragilistic', async (t) => t.length, 5),
-    ).rejects.toThrow('single word');
+    ).rejects.toMatchObject({ name: 'QuotaExceededError' });
+  });
+
+  it('splits Japanese on sentences without adding spaces', async () => {
+    const text = '一つ目の文です。二つ目の文です。三つ目の文です。';
+    const parts = await splitToFit(text, async (t) => t.length, 16);
+    expect(parts).toEqual([
+      '一つ目の文です。二つ目の文です。',
+      '三つ目の文です。',
+    ]);
   });
 });

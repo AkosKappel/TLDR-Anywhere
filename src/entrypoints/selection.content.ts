@@ -1,7 +1,7 @@
 // Floating TL;DR button near the selection (F02). Registered by the background
 // only for sites the user allowed (D18), so it is not in the manifest.
 import buttonCss from '@/components/floating-button.css?inline';
-import { normalizeText } from '@/lib/extraction/normalize';
+import { hasWords, normalizeText } from '@/lib/extraction/normalize';
 import { placePopup, type Box } from '@/lib/ui/place-popup';
 import { showSummary } from '@/lib/ui/show-summary';
 
@@ -61,7 +61,7 @@ export default defineContentScript({
       if (
         !selection ||
         selection.rangeCount === 0 ||
-        text.split(/\s+/).length < minWords
+        !hasWords(text, minWords)
       ) {
         hide();
         return;

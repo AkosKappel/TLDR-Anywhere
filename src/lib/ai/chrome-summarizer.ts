@@ -87,12 +87,18 @@ function measure(session: NativeSummarizer, text: string): Promise<number> {
 export function createChromeSummarizer(): Summarizer {
   // Creating a session took 2 to 9 s in the spike, so keep one per mode and language.
   const sessions = new Map<string, Promise<NativeSummarizer>>();
+  // All sessions share one model download, so its progress goes to the latest
+  // request: the popup that started it may be closed by now.
+  let onProgress: SummarizeOptions['onDownloadProgress'];
+  // Key points of the last long text's parts. They are the same for every
+  // mode, so switching mode does not summarize the whole text again.
+  let lastText = '';
+  const partSummaries = new Map<string, string>();
 
   function getSession(
     api: NativeSummarizerStatic,
     mode: SummaryMode | 'part',
     language: string,
-    onDownloadProgress?: (fraction: number) => void,
   ): Promise<NativeSummarizer> {
     const key = `${mode}:${language}`;
     let session = sessions.get(key);
@@ -106,7 +112,7 @@ export function createChromeSummarizer(): Summarizer {
         monitor: (monitor) =>
           monitor.addEventListener('downloadprogress', (event) => {
             if ('loaded' in event && typeof event.loaded === 'number') {
-              onDownloadProgress?.(event.loaded);
+              onProgress?.(event.loaded);
             }
           }),
       });
@@ -157,17 +163,17 @@ export function createChromeSummarizer(): Summarizer {
     },
 
     async summarize(request: SummaryRequest, options: SummarizeOptions = {}) {
-      const { signal, onDownloadProgress, onText, onPart } = options;
+      const { signal, fresh, onText, onPart } = options;
       const api = globalThis.Summarizer;
       if (!api) throw new Error('The Chrome Summarizer API is not available.');
       const start = performance.now();
       const language = request.language ?? 'en';
-      const final = await getSession(
-        api,
-        request.mode,
-        language,
-        onDownloadProgress,
-      );
+      onProgress = options.onDownloadProgress;
+      if (fresh || request.text !== lastText) partSummaries.clear();
+      lastText = request.text;
+      const final = await getSession(api, request.mode, language);
+      // Closed or switched to another mode while the session was created.
+      signal?.throwIfAborted();
       let input = request.text;
       // Too long for one call: summarize each part as key points, then
       // summarize those, until the text fits (SPEC section 6).
@@ -182,12 +188,7 @@ export function createChromeSummarizer(): Summarizer {
             'QuotaExceededError',
           );
         }
-        const part = await getSession(
-          api,
-          'part',
-          language,
-          onDownloadProgress,
-        );
+        const part = await getSession(api, 'part', language);
         const parts = await splitToFit(
           input,
           (text) => measure(part, text),
@@ -195,8 +196,14 @@ export function createChromeSummarizer(): Summarizer {
         );
         const summaries: string[] = [];
         for (const [index, text] of parts.entries()) {
-          onPart?.(index + 1, parts.length);
-          summaries.push(await read(part, `part:${language}`, text, signal));
+          let summary = partSummaries.get(text);
+          if (summary === undefined) {
+            onPart?.(index + 1, parts.length);
+            summary = await read(part, `part:${language}`, text, signal);
+            // A newer request for another text may have cleared the map.
+            if (lastText === request.text) partSummaries.set(text, summary);
+          }
+          summaries.push(summary);
         }
         input = summaries.join('\n\n');
       }

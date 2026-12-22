@@ -148,6 +148,38 @@ describe('createChromeSummarizer', () => {
     expect(progress).toEqual([0.5]);
   });
 
+  it('reports a running download to the latest request', async () => {
+    const { api, summarize } = stubApi();
+    const monitor = new EventTarget();
+    const { promise, resolve } = Promise.withResolvers<void>();
+    api.create.mockImplementationOnce(async (options) => {
+      options.monitor?.(monitor);
+      await promise;
+      return { summarizeStreaming: summarize, destroy: vi.fn<() => void>() };
+    });
+    const engine = createChromeSummarizer();
+    const closed = new AbortController();
+    const seen: string[] = [];
+    const first = engine.summarize(
+      { text: 'a', mode: 'short' },
+      { signal: closed.signal, onDownloadProgress: () => seen.push('first') },
+    );
+    closed.abort();
+    const second = engine.summarize(
+      { text: 'b', mode: 'short' },
+      { onDownloadProgress: () => seen.push('second') },
+    );
+    monitor.dispatchEvent(
+      Object.assign(new Event('downloadprogress'), { loaded: 0.5 }),
+    );
+    resolve();
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' });
+    await second;
+    expect(seen).toEqual(['second']);
+    // The closed popup's text is never sent to the model.
+    expect(summarize.mock.calls.map(([text]) => text)).toEqual(['b']);
+  });
+
   it('reports the summary so far while it streams', async () => {
     stubApi();
     const seen: string[] = [];
@@ -217,6 +249,19 @@ describe('createChromeSummarizer', () => {
         [3, 3],
       ]);
       expect(result.text).toBe('s4');
+    });
+
+    it('reuses the parts in another mode, unless asked for fresh ones', async () => {
+      const { summarize } = stubLimitedApi(() => 'key point');
+      const engine = createChromeSummarizer();
+      await engine.summarize({ text: long, mode: 'short' });
+      expect(summarize).toHaveBeenCalledTimes(4);
+      await engine.summarize({ text: long, mode: 'detailed' });
+      expect(summarize).toHaveBeenCalledTimes(5);
+      await engine.summarize({ text: long, mode: 'short' }, { fresh: true });
+      expect(summarize).toHaveBeenCalledTimes(9);
+      await engine.summarize({ text: `${long} p`, mode: 'short' });
+      expect(summarize).toHaveBeenCalledTimes(13);
     });
 
     it('fails as too long when summaries do not get shorter', async () => {

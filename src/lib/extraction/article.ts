@@ -1,7 +1,7 @@
 // Finds the main article of a page with Readability (F07). Readability edits
 // the document it parses, so it gets a clone and the page stays untouched.
 import { Readability } from '@mozilla/readability';
-import { normalizeText } from './normalize';
+import { hasWords, normalizeText } from './normalize';
 
 // Below this, the "article" is usually a menu or a cookie banner.
 const minWords = 50;
@@ -19,5 +19,5 @@ export function extractArticle(doc: Document): string | null {
     element.after(doc.createTextNode('\n\n'));
   }
   const text = normalizeText(root.textContent ?? '');
-  return text.split(/\s+/).length >= minWords ? text : null;
+  return hasWords(text, minWords) ? text : null;
 }

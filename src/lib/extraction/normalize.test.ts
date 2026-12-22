@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeText } from './normalize';
+import { hasWords, normalizeText } from './normalize';
 
 describe('normalizeText', () => {
   it('collapses whitespace within a paragraph', () => {
@@ -14,5 +14,19 @@ describe('normalizeText', () => {
 
   it('returns an empty string for whitespace-only input', () => {
     expect(normalizeText(' \n\n\t ')).toBe('');
+  });
+});
+
+describe('hasWords', () => {
+  it('counts words, not punctuation', () => {
+    expect(hasWords('One, two - three!', 3)).toBe(true);
+    expect(hasWords('One, two - three!', 4)).toBe(false);
+    expect(hasWords('', 1)).toBe(false);
+  });
+
+  it('counts Japanese words without spaces', () => {
+    expect(
+      hasWords('市議会は火曜日に新しいバス路線網を承認しました。', 8),
+    ).toBe(true);
   });
 });

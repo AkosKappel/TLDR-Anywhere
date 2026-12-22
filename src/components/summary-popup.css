@@ -101,6 +101,7 @@ ul.summary li + li {
 .action {
   margin-top: 12px;
   padding: 6px 12px;
+  border: 1px solid transparent; /* visible in high contrast mode */
   background: #534ab7;
   color: #ffffff;
   font-size: 14px;
@@ -114,7 +115,7 @@ ul.summary li + li {
   gap: 8px;
 }
 .action.secondary {
-  border: 1px solid light-dark(#d4d4d8, #3f3f46);
+  border-color: light-dark(#d4d4d8, #3f3f46);
   background: transparent;
   color: inherit;
 }

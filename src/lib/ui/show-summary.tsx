@@ -155,6 +155,7 @@ export async function showSummary(
         { text, mode, language },
         {
           signal: AbortSignal.any([popup.signal, controller.signal]),
+          fresh,
           onDownloadProgress: (progress) =>
             show(
               progress < 1
