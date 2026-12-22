@@ -145,6 +145,25 @@ export class Extension {
     );
   }
 
+  /** Adds the floating button, as allowing the site in the menu does. */
+  async addFloatingButton() {
+    await this.worker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ active: true });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab!.id! },
+        files: ['/content-scripts/selection.js'],
+      });
+    });
+  }
+
+  /** The text on the toolbar icon for the active tab. */
+  async badge(): Promise<string> {
+    return this.worker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ active: true });
+      return chrome.action.getBadgeText({ tabId: tab!.id! });
+    });
+  }
+
   /** Every call the fake model has received on this page. */
   async calls(): Promise<{ type: string; length: string; words: number }[]> {
     return JSON.parse(

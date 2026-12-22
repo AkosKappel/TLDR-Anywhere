@@ -54,3 +54,52 @@ test('Japanese article without spaces is found and summarized', async ({
     'ja',
   );
 });
+
+test('shortcut without a selection summarizes the article', async ({
+  extension,
+}) => {
+  await extension.open(articleHtml);
+  await extension.trigger('shortcut');
+  await expect(extension.popup).toContainText('Summary ready.');
+  expect((await extension.calls())[0]!.words).toBeGreaterThan(100);
+});
+
+test('shortcut finds a selection inside a frame', async ({ extension }) => {
+  await extension.open(
+    `<iframe width="500" height="400" srcdoc="<p>${paragraph}</p>"></iframe>`,
+  );
+  const frame = extension.page.frameLocator('iframe');
+  await frame
+    .locator('p')
+    .evaluate((element) =>
+      element.ownerDocument.getSelection()!.selectAllChildren(element),
+    );
+  await extension.trigger('shortcut');
+  // The fake model is only in the top frame, so the popup says unsupported.
+  await expect(frame.getByRole('dialog')).toBeVisible();
+});
+
+test('marks the icon on pages it cannot run on', async ({ extension }) => {
+  await extension.page.goto('chrome://version');
+  await extension.trigger('toolbar');
+  await expect.poll(() => extension.badge()).toBe('!');
+  await extension.open(articleHtml);
+  await extension.trigger('toolbar');
+  await expect(extension.popup).toContainText('Summary ready.');
+  await expect.poll(() => extension.badge()).toBe('');
+});
+
+test('floating button appears for a selection and summarizes it', async ({
+  extension,
+}) => {
+  await extension.open(html);
+  await extension.addFloatingButton();
+  const button = extension.page.getByRole('button', {
+    name: 'Summarize the selected text',
+  });
+  await expect(button).toBeHidden();
+  await extension.page.locator('#text').click({ clickCount: 3 });
+  await button.click();
+  await expect(extension.popup).toContainText('(tldr medium)');
+  await expect(button).toBeHidden();
+});

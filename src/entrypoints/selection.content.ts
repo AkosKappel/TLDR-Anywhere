@@ -1,9 +1,11 @@
 // Floating TL;DR button near the selection (F02). Registered by the background
-// only for sites the user allowed (D18), so it is not in the manifest.
+// only for sites the user allowed (D18), so it is not in the manifest. It loads
+// on every page there, so it stays small: the background injects the summary
+// script (React, engine) only when the button is clicked.
 import buttonCss from '@/components/floating-button.css?inline';
 import { hasWords, normalizeText } from '@/lib/extraction/normalize';
-import { placePopup, type Box } from '@/lib/ui/place-popup';
-import { showSummary } from '@/lib/ui/show-summary';
+import { summarizeMessage } from '@/lib/messages';
+import { placePopup } from '@/lib/ui/place-popup';
 
 // Shorter selections (a double-clicked word) are not worth a summary.
 const minWords = 8;
@@ -21,9 +23,6 @@ function fromOwnUi(event: Event) {
 export default defineContentScript({
   registration: 'runtime',
   async main(ctx) {
-    // Captured while the selection exists: clicking elsewhere collapses it.
-    let captured: { text: string; anchor: Box } | undefined;
-
     const ui = await createShadowRootUi(ctx, {
       name: 'tldr-anywhere-button',
       position: 'inline',
@@ -33,15 +32,20 @@ export default defineContentScript({
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = 'TL;DR';
+        button.lang = 'en';
         button.ariaLabel = 'Summarize the selected text';
         button.hidden = true;
-        // Keep the selection and the page's focus where they are.
-        button.addEventListener('pointerdown', (event) =>
-          event.preventDefault(),
-        );
+        // Keep the page's focus and the selection, which the summary script
+        // reads after the click.
+        button.addEventListener('mousedown', (event) => event.preventDefault());
         button.addEventListener('click', () => {
           hide();
-          if (captured) void showSummary(ctx, captured.text, captured.anchor);
+          // Fails when the extension was updated or removed since page load.
+          browser.runtime
+            .sendMessage(summarizeMessage)
+            .catch((error: unknown) =>
+              console.warn('TLDR Anywhere: reload this page.', error),
+            );
         });
         container.append(button);
         return button;
@@ -52,7 +56,6 @@ export default defineContentScript({
 
     function hide() {
       button.hidden = true;
-      captured = undefined;
     }
 
     function update() {
@@ -68,7 +71,6 @@ export default defineContentScript({
       }
       const rect = selection.getRangeAt(0).getBoundingClientRect();
       const anchor = { top: rect.top, bottom: rect.bottom, left: rect.left };
-      captured = { text, anchor };
       button.hidden = false;
       const size = button.getBoundingClientRect();
       const { top, left } = placePopup(

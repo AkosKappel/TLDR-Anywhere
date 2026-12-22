@@ -1,7 +1,7 @@
-// Injected by the background on each shortcut press or menu click (D18), so it
-// is not in the manifest. Summarizes the current selection.
+// Injected by the background for the shortcut, the menu item and the
+// floating button (D18), so it is not in the manifest. Summarizes the current selection.
 import { normalizeText } from '@/lib/extraction/normalize';
-import { showSummary } from '@/lib/ui/show-summary';
+import { showMessage, showSummary } from '@/lib/ui/show-summary';
 
 export default defineContentScript({
   registration: 'runtime',
@@ -9,7 +9,12 @@ export default defineContentScript({
     const selection = window.getSelection();
     const text = normalizeText(selection?.toString() ?? '');
     if (!selection || !text) {
-      console.info('TLDR Anywhere: select some text, then try again.');
+      // For example text inside a page's own closed component.
+      await showMessage(
+        ctx,
+        'The selected text could not be read. Try selecting it again.',
+        { top: 0, bottom: 0, left: window.innerWidth },
+      );
       return;
     }
     const rect = selection.getRangeAt(0).getBoundingClientRect();

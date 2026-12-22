@@ -1,3 +1,4 @@
+import { summarizeMessage } from '@/lib/messages';
 import { sitePattern } from '@/lib/site-access';
 
 const siteMenuId = 'floating-button-on-site';
@@ -36,21 +37,53 @@ async function updateSiteMenu() {
   await browser.contextMenus.update(siteMenuId, { checked });
 }
 
+const title = 'TLDR Anywhere';
+
+// Pages extensions cannot script (chrome://, the Web Store, frames from
+// another site) have no popup to explain why, so the toolbar icon does. Chrome
+// clears both when the tab opens another page.
+async function markBlocked(tabId: number, blocked: boolean) {
+  await browser.action.setBadgeBackgroundColor({ tabId, color: '#ba7517' });
+  await browser.action.setBadgeText({ tabId, text: blocked ? '!' : '' });
+  await browser.action.setTitle({
+    tabId,
+    title: blocked ? `${title} cannot run on this page` : title,
+  });
+}
+
 // The shortcut, menu click or toolbar click grants activeTab for the tab, then
-// a content script is injected there (D18). Fails on pages extensions cannot
-// script (chrome://, the Web Store).
-function injectInTab(
+// a content script is injected there (D18).
+async function injectInTab(
   tabId: number,
   script: 'summarize' | 'article' = 'summarize',
+  frameId = 0,
 ) {
-  browser.scripting
-    .executeScript({
-      target: { tabId },
+  try {
+    await browser.scripting.executeScript({
+      target: { tabId, frameIds: [frameId] },
       files: [`/content-scripts/${script}.js`],
+    });
+    await markBlocked(tabId, false);
+  } catch (error) {
+    console.warn('TLDR Anywhere cannot run on this page.', error);
+    // Fails only when the tab is gone.
+    await markBlocked(tabId, true).catch(() => {});
+  }
+}
+
+// The shortcut summarizes the selection if there is one, else the article.
+async function summarizeSelectionOrArticle(tabId: number) {
+  // A page that cannot be scripted is reported by injectInTab.
+  const frames = await browser.scripting
+    .executeScript({
+      target: { tabId, allFrames: true },
+      func: () => Boolean(window.getSelection()?.toString().trim()),
     })
-    .catch((error: unknown) =>
-      console.warn('TLDR Anywhere cannot run on this page.', error),
-    );
+    .catch(() => []);
+  const selected = frames.find((frame) => frame.result);
+  await (selected
+    ? injectInTab(tabId, 'summarize', selected.frameId)
+    : injectInTab(tabId, 'article'));
 }
 
 function refresh() {
@@ -78,7 +111,9 @@ export default defineBackground(() => {
   browser.contextMenus.onClicked.addListener((info, tab) => {
     if (info.menuItemId === summarizeMenuId) {
       // The page keeps its selection, so the script reads it as Alt+S does.
-      if (tab?.id !== undefined) injectInTab(tab.id);
+      if (tab?.id !== undefined) {
+        void injectInTab(tab.id, 'summarize', info.frameId);
+      }
       return;
     }
     if (info.menuItemId !== siteMenuId) return;
@@ -123,11 +158,18 @@ export default defineBackground(() => {
 
   browser.commands.onCommand.addListener((command, tab) => {
     if (command === 'summarize-selection' && tab?.id !== undefined)
-      injectInTab(tab.id);
+      void summarizeSelectionOrArticle(tab.id);
+  });
+
+  // The floating button; only the extension's own scripts can send this.
+  browser.runtime.onMessage.addListener((message, sender) => {
+    if (message === summarizeMessage && sender.tab?.id !== undefined) {
+      void injectInTab(sender.tab.id);
+    }
   });
 
   // The toolbar icon summarizes the page's main article (F06).
   browser.action.onClicked.addListener((tab) => {
-    if (tab.id !== undefined) injectInTab(tab.id, 'article');
+    if (tab.id !== undefined) void injectInTab(tab.id, 'article');
   });
 });
