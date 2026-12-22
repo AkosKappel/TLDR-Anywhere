@@ -46,6 +46,10 @@ export interface FakeModel {
   /** Milliseconds before each summary starts. */
   delay?: number;
   output?: string;
+  /** DOMException name the first summary fails with. */
+  error?: string;
+  /** Milliseconds a model download stays at 50%. */
+  download?: number;
 }
 
 export type Trigger = 'shortcut' | 'menu' | 'toolbar';
@@ -79,8 +83,25 @@ export class Extension {
             Summarizer: {
               availability: () =>
                 Promise.resolve(fake.availability ?? 'available'),
-              create: (created: { type: string; length: string }) =>
-                Promise.resolve({
+              create: async (created: {
+                type: string;
+                length: string;
+                monitor?: (target: EventTarget) => void;
+              }) => {
+                if (fake.download) {
+                  const target = new EventTarget();
+                  created.monitor?.(target);
+                  const report = (loaded: number) =>
+                    target.dispatchEvent(
+                      Object.assign(new Event('downloadprogress'), { loaded }),
+                    );
+                  report(0.5);
+                  await new Promise((resolve) =>
+                    setTimeout(resolve, fake.download),
+                  );
+                  report(1);
+                }
+                return {
                   inputQuota: fake.quota,
                   measureInputUsage: (text: string) =>
                     Promise.resolve(count(text)),
@@ -102,6 +123,10 @@ export class Extension {
                           setTimeout(resolve, fake.delay ?? 0),
                         );
                         if (signal?.aborted) return;
+                        if (fake.error && calls.length === 1) {
+                          controller.error(new DOMException('', fake.error));
+                          return;
+                        }
                         controller.enqueue(
                           fake.output ??
                             `The council approved a new bus network (${created.type} ${created.length}).`,
@@ -110,7 +135,8 @@ export class Extension {
                       },
                     });
                   },
-                }),
+                };
+              },
             },
           });
         },

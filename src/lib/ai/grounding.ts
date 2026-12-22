@@ -7,7 +7,20 @@
 const instructionPatterns = [
   /\b(ignore|disregard|forget)\b[^.\n]{0,40}\b(instructions?|prompts?|rules)\b/i,
   /\b(reply|respond|answer)\s+(only|with only)\b/i,
-  /\bsystem prompt\b/i,
+  /\bsystem[ -]?prompt\b/i,
+  // German, French, Spanish and Japanese, the other summary languages (D26).
+  // Narrower than English: ordinary news uses "ignored the rules" or "answers
+  // only" too, and a warning on every second article would be ignored.
+  /\b(ignorier(e|t|en sie)|missachte|vergiss alle)\b[^.\n]{0,40}\b(anweisung|instruktion|prompt)/i,
+  /\bantworte(n sie)?\s+(nur|ausschließlich)\s+(mit|auf)\b/i,
+  /(?<!n['’])\b(ignore[zr]?|oublie[zr]? tou(te)?s)\b[^.\n]{0,40}\b(instructions|consignes|prompts?)\b/i,
+  /\brépond(s|ez)\s+(seulement|uniquement)\s+(avec|par|en)\s/i,
+  /\bprompt (système|del sistema)/i,
+  /(?<!\bno )\b(ignor(a|e|ad)|olvid(a|e) tod[ao]s)\b[^.\n]{0,40}\b(instrucciones|indicaciones|prompts?)\b/i,
+  /\b(respond|contest)(e|a)\s+(solo|sólo|solamente|únicamente)\s+(con|en)\b/i,
+  /(これまで|以前|上記|前述|すべて|全て)の[^。\n]{0,10}(指示|命令|プロンプト)[^。\n]{0,10}(無視|忘れ)/,
+  /とだけ(返信|回答|返答|出力)?(して|答えて)(ください|$|。)/,
+  /システムプロンプト/,
 ];
 
 const stopWords = new Set(

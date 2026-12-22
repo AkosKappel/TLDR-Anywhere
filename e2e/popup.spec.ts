@@ -153,3 +153,43 @@ test('fits a small window and keeps the close button in view', async ({
     extension.popup.getByRole('button', { name: 'Close summary' }),
   ).toBeInViewport({ ratio: 1 });
 });
+
+test('shows download progress, also in a popup opened later', async ({
+  extension,
+}) => {
+  await extension.open(html, { availability: 'downloadable', download: 4000 });
+  await extension.select('#text');
+  await extension.trigger('shortcut');
+  const download = extension.popup.getByRole('button', {
+    name: 'Download model',
+  });
+  await download.click();
+  const progress = extension.popup.getByRole('progressbar');
+  await expect(progress).toHaveAttribute('value', '0.5');
+  await extension.page.keyboard.press('Escape');
+  await extension.trigger('shortcut');
+  await download.click();
+  await expect(progress).toHaveAttribute('value', '0.5');
+  await expect(extension.popup).toContainText('Summary ready.');
+});
+
+test('explains a failure and recovers with Try again', async ({
+  extension,
+}) => {
+  await extension.open(html, { error: 'UnknownError' });
+  await extension.select('#text');
+  await extension.trigger('shortcut');
+  await expect(extension.popup).toContainText('Something went wrong.');
+  await extension.popup.getByRole('button', { name: 'Try again' }).click();
+  await expect(extension.popup).toContainText('Summary ready.');
+});
+
+test('does not offer Try again when it cannot help', async ({ extension }) => {
+  await extension.open(html, { error: 'QuotaExceededError' });
+  await extension.select('#text');
+  await extension.trigger('shortcut');
+  await expect(extension.popup).toContainText('The text is too long.');
+  await expect(
+    extension.popup.getByRole('button', { name: 'Try again' }),
+  ).toHaveCount(0);
+});

@@ -90,6 +90,7 @@ export function createChromeSummarizer(): Summarizer {
   // All sessions share one model download, so its progress goes to the latest
   // request: the popup that started it may be closed by now.
   let onProgress: SummarizeOptions['onDownloadProgress'];
+  let downloaded = 1;
   // Key points of the last long text's parts. They are the same for every
   // mode, so switching mode does not summarize the whole text again.
   let lastText = '';
@@ -112,12 +113,16 @@ export function createChromeSummarizer(): Summarizer {
         monitor: (monitor) =>
           monitor.addEventListener('downloadprogress', (event) => {
             if ('loaded' in event && typeof event.loaded === 'number') {
-              onProgress?.(event.loaded);
+              downloaded = event.loaded;
+              onProgress?.(downloaded);
             }
           }),
       });
       sessions.set(key, session);
-      void session.catch(() => sessions.delete(key));
+      void session.catch(() => {
+        sessions.delete(key);
+        downloaded = 1;
+      });
     }
     return session;
   }
@@ -169,6 +174,8 @@ export function createChromeSummarizer(): Summarizer {
       const start = performance.now();
       const language = request.language ?? 'en';
       onProgress = options.onDownloadProgress;
+      // Joining a running download: do not wait for its next event.
+      if (downloaded < 1) onProgress?.(downloaded);
       if (fresh || request.text !== lastText) partSummaries.clear();
       lastText = request.text;
       const final = await getSession(api, request.mode, language);
