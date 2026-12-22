@@ -23,6 +23,7 @@ declare const chrome: typeof browser & {
   commands: { onCommand: Fires };
   contextMenus: { onClicked: Fires };
   action: { onClicked: Fires };
+  permissions: { onAdded: Fires };
 };
 
 // Built with `--mode e2e`, which adds host access to the test site: scripted
@@ -180,6 +181,21 @@ export class Extension {
         files: ['/content-scripts/selection.js'],
       });
     });
+  }
+
+  /** Fires permission changes at once and waits for the background to settle. */
+  async changePermissions(times: number) {
+    await this.worker.evaluate(async (count) => {
+      for (let i = 0; i < count; i++) chrome.permissions.onAdded.dispatch({});
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }, times);
+  }
+
+  /** How many content scripts the background has registered. */
+  async registeredScripts(): Promise<number> {
+    return this.worker.evaluate(
+      async () => (await chrome.scripting.getRegisteredContentScripts()).length,
+    );
   }
 
   /** The text on the toolbar icon for the active tab. */

@@ -86,10 +86,16 @@ async function summarizeSelectionOrArticle(tabId: number) {
     : injectInTab(tabId, 'article'));
 }
 
+let refreshing: Promise<unknown> = Promise.resolve();
+
+// One at a time: overlapping runs would register the script twice, which
+// fails, and could leave out the site that was allowed last.
 function refresh() {
-  Promise.all([syncSelectionScript(), updateSiteMenu()]).catch(
-    (error: unknown) => console.warn('TLDR Anywhere: sync failed.', error),
-  );
+  refreshing = refreshing
+    .then(() => Promise.all([syncSelectionScript(), updateSiteMenu()]))
+    .catch((error: unknown) =>
+      console.warn('TLDR Anywhere: sync failed.', error),
+    );
 }
 
 export default defineBackground(() => {

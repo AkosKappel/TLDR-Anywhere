@@ -103,3 +103,14 @@ test('floating button appears for a selection and summarizes it', async ({
   await expect(extension.popup).toContainText('(tldr medium)');
   await expect(button).toBeHidden();
 });
+
+test('permission changes in quick succession register the button once', async ({
+  extension,
+}) => {
+  const warnings: string[] = [];
+  extension.worker.on('console', (message) => warnings.push(message.text()));
+  await extension.open(html);
+  await extension.changePermissions(5);
+  await expect.poll(() => extension.registeredScripts()).toBe(1);
+  expect(warnings).toEqual([]);
+});
