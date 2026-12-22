@@ -1,0 +1,179 @@
+// Loads the built extension in Chromium. Everything is real except the model:
+// Gemini Nano is not available there, so a fake Summarizer is put into the
+// content scripts' isolated world before a trigger runs.
+import { fileURLToPath } from 'node:url';
+import {
+  chromium,
+  test as base,
+  type BrowserContext,
+  type Locator,
+  type Page,
+  type Worker,
+} from '@playwright/test';
+import type { browser } from 'wxt/browser';
+
+export { expect } from '@playwright/test';
+
+// Chrome's event objects have dispatch(), which its types leave out.
+interface Fires {
+  dispatch(...args: unknown[]): void;
+}
+// The extension API inside the service worker.
+declare const chrome: typeof browser & {
+  commands: { onCommand: Fires };
+  contextMenus: { onClicked: Fires };
+  action: { onClicked: Fires };
+};
+
+// Built with `--mode e2e`, which adds host access to the test site: scripted
+// triggers do not grant activeTab as a real click does.
+const extensionPath = fileURLToPath(
+  new URL('../.output/chrome-mv3-e2e', import.meta.url),
+);
+
+export const site = 'https://tldr.test/';
+
+export const paragraph =
+  'The city council approved a new bus network on Tuesday, replacing fourteen routes with nine longer and more frequent lines from March.';
+
+export const articleHtml = `<title>News</title><nav>Home Sport Weather</nav>
+  <main><article><h1>New bus network</h1>${`<p>${paragraph}</p>`.repeat(6)}</article></main>`;
+
+export interface FakeModel {
+  availability?: string;
+  /** Input limit in words; no limit when missing. */
+  quota?: number;
+  /** Milliseconds before each summary starts. */
+  delay?: number;
+  output?: string;
+}
+
+export type Trigger = 'shortcut' | 'menu' | 'toolbar';
+
+export class Extension {
+  constructor(
+    readonly page: Page,
+    readonly worker: Worker,
+    readonly popup: Locator,
+  ) {}
+
+  /** Opens a page on the test site with this HTML and installs the fake. */
+  async open(html: string, model: FakeModel = {}) {
+    await this.page.route(`${site}**`, (route) =>
+      route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: `<!doctype html><html lang="en"><body>${html}</body></html>`,
+      }),
+    );
+    await this.page.goto(site);
+    await this.page.bringToFront();
+    await this.worker.evaluate(async (options) => {
+      const [tab] = await chrome.tabs.query({ active: true });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab!.id! },
+        args: [options],
+        func: (fake: FakeModel) => {
+          const count = (text: string) => text.split(/\s+/).length;
+          const calls: { type: string; length: string; words: number }[] = [];
+          Object.assign(globalThis, {
+            Summarizer: {
+              availability: () =>
+                Promise.resolve(fake.availability ?? 'available'),
+              create: (created: { type: string; length: string }) =>
+                Promise.resolve({
+                  inputQuota: fake.quota,
+                  measureInputUsage: (text: string) =>
+                    Promise.resolve(count(text)),
+                  destroy() {},
+                  summarizeStreaming(
+                    text: string,
+                    { signal }: { signal?: AbortSignal } = {},
+                  ) {
+                    calls.push({ ...created, words: count(text) });
+                    // Lets a test read the calls from the page.
+                    document.documentElement.dataset.calls =
+                      JSON.stringify(calls);
+                    return new ReadableStream<string>({
+                      async start(controller) {
+                        signal?.addEventListener('abort', () =>
+                          controller.error(signal.reason),
+                        );
+                        await new Promise((resolve) =>
+                          setTimeout(resolve, fake.delay ?? 0),
+                        );
+                        if (signal?.aborted) return;
+                        controller.enqueue(
+                          fake.output ??
+                            `The council approved a new bus network (${created.type} ${created.length}).`,
+                        );
+                        controller.close();
+                      },
+                    });
+                  },
+                }),
+            },
+          });
+        },
+      });
+    }, model);
+  }
+
+  /** Selects the contents of the first element that matches. */
+  async select(selector: string) {
+    await this.page.evaluate((query) => {
+      window.getSelection()!.selectAllChildren(document.querySelector(query)!);
+    }, selector);
+  }
+
+  /** Fires the browser event the real shortcut, menu item or icon fires. */
+  async trigger(kind: Trigger, frameId = 0) {
+    await this.worker.evaluate(
+      async ([name, frame]) => {
+        const [tab] = await chrome.tabs.query({ active: true });
+        if (name === 'shortcut') {
+          chrome.commands.onCommand.dispatch('summarize-selection', tab);
+        } else if (name === 'menu') {
+          chrome.contextMenus.onClicked.dispatch(
+            { menuItemId: 'summarize-selection', frameId: frame },
+            tab,
+          );
+        } else {
+          chrome.action.onClicked.dispatch(tab);
+        }
+      },
+      [kind, frameId] as const,
+    );
+  }
+
+  /** Every call the fake model has received on this page. */
+  async calls(): Promise<{ type: string; length: string; words: number }[]> {
+    return JSON.parse(
+      (await this.page.locator('html').getAttribute('data-calls')) ?? '[]',
+    );
+  }
+}
+
+export const test = base.extend<{
+  context: BrowserContext;
+  extension: Extension;
+}>({
+  // Playwright reads the fixture's dependencies from this pattern.
+  // oxlint-disable-next-line no-empty-pattern
+  context: async ({}, use) => {
+    const context = await chromium.launchPersistentContext('', {
+      channel: 'chromium',
+      args: [
+        `--disable-extensions-except=${extensionPath}`,
+        `--load-extension=${extensionPath}`,
+      ],
+    });
+    await use(context);
+    await context.close();
+  },
+  extension: async ({ context, page }, use) => {
+    const worker =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent('serviceworker'));
+    await use(new Extension(page, worker, page.getByRole('dialog')));
+  },
+});

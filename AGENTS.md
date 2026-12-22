@@ -6,12 +6,13 @@ Local-first Chrome extension that summarizes selected text and articles in place
 
 pnpm only (`pnpm-lock.yaml`), Node 24 (`.node-version`).
 
-| Command       | Does                                                       |
-| ------------- | ---------------------------------------------------------- |
-| `pnpm dev`    | WXT dev browser with the extension loaded                  |
-| `pnpm check`  | TypeScript, Oxlint (type-aware), Prettier check and Vitest |
-| `pnpm format` | Prettier write                                             |
-| `pnpm build`  | Production extension in `.output/chrome-mv3`               |
+| Command         | Does                                                                |
+| --------------- | ------------------------------------------------------------------- |
+| `pnpm dev`      | WXT dev browser with the extension loaded                           |
+| `pnpm check`    | TypeScript, Oxlint (type-aware), Prettier check and Vitest          |
+| `pnpm format`   | Prettier write                                                      |
+| `pnpm build`    | Production extension in `.output/chrome-mv3`                        |
+| `pnpm test:e2e` | Browser tests: builds with `--mode e2e`, real extension, fake model |
 
 Run `pnpm check` after your last edit, right before each commit. Keep Vitest at `--maxWorkers=3` or fewer and Playwright at one worker.
 

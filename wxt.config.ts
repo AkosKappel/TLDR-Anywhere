@@ -6,7 +6,7 @@ export default defineConfig({
   manifestVersion: 3,
   zip: { zipSources: false },
   modules: ['@wxt-dev/module-react'],
-  manifest: {
+  manifest: ({ mode }) => ({
     name: 'TLDR Anywhere',
     description: 'Summarize anything, anywhere.',
     // activeTab + scripting: inject into the current tab only when the user
@@ -23,6 +23,8 @@ export default defineConfig({
         description: 'Summarize the selected text',
       },
     },
-  },
+    // Browser tests cannot make the real click that grants activeTab.
+    ...(mode === 'e2e' && { host_permissions: ['https://tldr.test/*'] }),
+  }),
   vite: () => ({ plugins: [tailwindcss()] }),
 });

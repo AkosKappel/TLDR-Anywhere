@@ -58,14 +58,19 @@ Chrome Summarizer API (Gemini Nano), called from the content script (D07, D15). 
 
 ## Tooling
 
-| Concern    | Tool                                                                           |
-| ---------- | ------------------------------------------------------------------------------ |
-| Build      | WXT (Vite)                                                                     |
-| Types      | TypeScript 7, strict                                                           |
-| Lint       | Oxlint with type-aware rules (tsgolint)                                        |
-| Format     | Prettier                                                                       |
-| Unit tests | Vitest, files next to the code (`*.test.ts`); WXT plugin with a fake `browser` |
-| CI         | GitHub Actions: `pnpm check`, `pnpm build`                                     |
+| Concern       | Tool                                                                           |
+| ------------- | ------------------------------------------------------------------------------ |
+| Build         | WXT (Vite)                                                                     |
+| Types         | TypeScript 7, strict                                                           |
+| Lint          | Oxlint with type-aware rules (tsgolint)                                        |
+| Format        | Prettier                                                                       |
+| Unit tests    | Vitest, files next to the code (`*.test.ts`); WXT plugin with a fake `browser` |
+| Browser tests | Playwright in `e2e/`: the built extension in Chromium with a fake `Summarizer` |
+| CI            | GitHub Actions: `pnpm check`, `pnpm build`, `pnpm test:e2e`                    |
+
+## Browser tests
+
+`pnpm test:e2e` builds the extension with `--mode e2e` and runs `e2e/*.spec.ts` in Playwright's Chromium. The only manifest difference is host access to `https://tldr.test/`, a page the tests serve themselves: a scripted trigger does not grant `activeTab` as a real click does. The tests fire the browser events behind the shortcut, menu item and toolbar icon, and put a fake `Summarizer` in the content scripts' isolated world, because Gemini Nano is not available there. They do not cover the model's output, its real input quota and timing, key conflicts or the permission prompt.
 
 ## Evaluation
 
