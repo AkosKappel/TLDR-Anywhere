@@ -1,6 +1,6 @@
 # TLDR Anywhere: Backlog
 
-Work queue and progress per milestone. Updated 2026-12-10.
+Work queue and progress per milestone. Updated 2026-12-22.
 
 **Status:** To do | In progress | Done | Blocked | Idea (not committed).
 **Priority:** P0 = MVP (M0/M1) | P1 = core (M2) | P2 = advanced (M3) | P3 = release (M4).
@@ -9,7 +9,7 @@ Work queue and progress per milestone. Updated 2026-12-10.
 
 ## Work queue
 
-Next: check C-01 to C-05, A-01, A-03 and A-04 in Chrome (M2 exit criteria, the real input quota and timing on a long page), then the owner runs `eval.html` in desktop Chrome so the A-05 report can be written and the modes, D16 and D17 tuned (steps in [ARCHITECTURE.md](ARCHITECTURE.md#evaluation)). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
+Next: check C-01 to C-06, A-01, A-03 and A-04 in Chrome (M2 exit criteria, the real input quota and timing on a long page), then the owner runs `eval.html` in desktop Chrome so the A-05 report can be written and the modes, D16 and D17 tuned (steps in [ARCHITECTURE.md](ARCHITECTURE.md#evaluation)). Findings so far: [research/2026-12-09-m0-engine-spike.md](research/2026-12-09-m0-engine-spike.md).
 
 ## M0: Feasibility and setup
 
@@ -44,7 +44,7 @@ Next: check C-01 to C-05, A-01, A-03 and A-04 in Chrome (M2 exit criteria, the r
 | C-03 | Short, Key points, Detailed modes (F08)              | P1       | Done   | 2026-12-10. Mode buttons in the popup; switching cancels and reruns (D17 mapping). Not yet run in Chrome. Format setting became the One sentence mode and the default mode (C-05).            |
 | C-04 | Copy and regenerate (F09)                            | P1       | Done   | 2026-12-10. Copy (Clipboard API, message when blocked) and Regenerate on finished summaries. Not yet run in Chrome.                                                                           |
 | C-05 | Theme and local preferences (F11)                    | P1       | Done   | 2026-12-10. Options page with mode and theme, `storage` permission, popup remembers the mode, One sentence mode added (D09, D17, D23). Not yet run in Chrome.                                 |
-| C-06 | Movable summary panel (drag to reposition)           | P1       | Idea   | Owner request 2026-12-10. Keyboard alternative needed.                                                                                                                                        |
+| C-06 | Movable summary panel (drag to reposition)           | P1       | Done   | 2026-12-22, owner request 2026-12-10. Drag the header, or arrow keys on the grip button. Not yet run in Chrome.                                                                               |
 | C-07 | Stream the summary into the popup as it is generated | P1       | Done   | 2026-12-10, moved up by the owner. `summarizeStreaming()` behind an `onText` option. Also fixes an M-06 bug: cached sessions died when the first popup closed.                                |
 
 ## M3: Advanced AI and polish

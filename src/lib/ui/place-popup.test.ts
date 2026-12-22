@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placePopup } from './place-popup';
+import { clampPopup, nudge, placePopup } from './place-popup';
 
 const viewport = { width: 1000, height: 800 };
 const popup = { width: 400, height: 200 };
@@ -37,5 +37,25 @@ describe('placePopup', () => {
     expect(
       placePopup({ top: 300, bottom: 320, left: 50 }, viewport, tall).top,
     ).toBe(92);
+  });
+});
+
+describe('moving the popup', () => {
+  it('keeps a dragged popup inside the viewport', () => {
+    expect(clampPopup({ top: 300, left: 200 }, viewport, popup)).toEqual({
+      top: 300,
+      left: 200,
+    });
+    expect(clampPopup({ top: -50, left: 5000 }, viewport, popup)).toEqual({
+      top: 8,
+      left: 592,
+    });
+  });
+
+  it('moves with the arrow keys only', () => {
+    const start = { top: 100, left: 100 };
+    expect(nudge(start, 'ArrowUp')).toEqual({ top: 76, left: 100 });
+    expect(nudge(start, 'ArrowRight')).toEqual({ top: 100, left: 124 });
+    expect(nudge(start, 'Enter')).toBeUndefined();
   });
 });

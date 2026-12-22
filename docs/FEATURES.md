@@ -47,7 +47,7 @@ Entry template, newest last:
 
 - **Behavior:** after the shortcut, a TL;DR panel opens below the selection (above it near the bottom of the window), shows "Summarizing…", then streams the summary in as Chrome writes it. Escape or × closes it and returns focus. A new shortcut press replaces the open panel. Follows the system dark mode.
 - **Code:** `src/components/SummaryPopup.tsx`, `src/components/summary-popup.css`, `src/lib/ui/place-popup.ts`, `src/lib/ui/show-summary.tsx`.
-- **Limits:** the panel cannot be moved (C-06). Fixed position: it stays in place when the page scrolls.
+- **Limits:** fixed position: it stays in place when the page scrolls.
 - **Verified by:** unit tests for placement; owner run in Chrome 158 on a Wikipedia page in dark mode (summary shown below the selection). Escape, ×, flipping above and replacing not yet checked manually.
 
 ### F10: Setup, progress and errors, MVP part (2026-12-10, M-06)
@@ -133,3 +133,10 @@ Entry template, newest last:
 - **Code:** `src/lib/summary-cache.ts`, `src/lib/ui/show-summary.tsx`, `src/entrypoints/options/main.tsx` (D27).
 - **Limits:** the popup does not say a summary came from the cache. Not available on `http://` pages (no `crypto.subtle`). A changed mode mapping still shows older saved summaries until they are deleted or regenerated.
 - **Verified by:** unit tests with WXT's fake storage (hashed keys, no source text in storage, replace, the 50-entry limit, delete, malformed data) and preference parsing. Not run in Chrome.
+
+### C-06: Movable summary panel (2026-12-22)
+
+- **Behavior:** drag the panel by its header, or focus the grip button left of the title and press the arrow keys (24 px each). The panel always stays inside the window, and once moved it stays where it was put while the summary grows, instead of going back to the selection.
+- **Code:** `src/components/SummaryPopup.tsx` (pointer and key handlers), `src/lib/ui/place-popup.ts` (`clampPopup`, `nudge`), `src/components/summary-popup.css`.
+- **Limits:** the position is not remembered: the next panel opens at its selection again.
+- **Verified by:** unit tests for the limits and the arrow keys; the component driven by Playwright in headless Chromium on a test page (drag, growing summary, arrow keys without page scroll, drag past the edge, ×). Not yet run as an extension in Chrome.

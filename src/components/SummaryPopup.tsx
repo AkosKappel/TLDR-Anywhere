@@ -1,10 +1,23 @@
 // In-page summary popup (F04), rendered inside a shadow root. Text from the
 // page and the model is rendered as React text, never as HTML.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import type { GroundingWarning } from '@/lib/ai/grounding';
 import type { SummaryMode } from '@/lib/ai/types';
 import type { Theme } from '@/lib/preferences';
-import { placePopup, type Box } from '@/lib/ui/place-popup';
+import {
+  clampPopup,
+  nudge,
+  placePopup,
+  type Box,
+  type Position,
+} from '@/lib/ui/place-popup';
 
 export type PopupState =
   | { status: 'loading'; part?: number; total?: number }
@@ -49,6 +62,11 @@ const statusText = {
   error: 'Could not summarize.',
 };
 
+const viewportSize = () => ({
+  width: window.innerWidth,
+  height: window.innerHeight,
+});
+
 export function SummaryPopup(props: {
   state: PopupState;
   anchor: Box;
@@ -70,10 +88,46 @@ export function SummaryPopup(props: {
       () => setCopy({ text: summary, result: 'failed' }),
     );
   };
-  const [position, setPosition] = useState({
+  const [position, setPosition] = useState<Position>({
     top: anchor.bottom,
     left: anchor.left,
   });
+  // Once moved by hand, the popup stays there instead of following the anchor.
+  const moved = useRef(false);
+  // From the popup's corner to the pointer, while dragging.
+  const grip = useRef<Position | undefined>(undefined);
+
+  const moveTo = (next: Position) => {
+    moved.current = true;
+    const { width, height } = ref.current!.getBoundingClientRect();
+    setPosition(clampPopup(next, viewportSize(), { width, height }));
+  };
+  const startDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    const onButton =
+      event.target instanceof Element && event.target.closest('.close');
+    if (event.button !== 0 || onButton) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    grip.current = {
+      top: event.clientY - position.top,
+      left: event.clientX - position.left,
+    };
+  };
+  const drag = (event: ReactPointerEvent) => {
+    if (!grip.current) return;
+    moveTo({
+      top: event.clientY - grip.current.top,
+      left: event.clientX - grip.current.left,
+    });
+  };
+  const endDrag = () => {
+    grip.current = undefined;
+  };
+  const moveWithKeys = (event: ReactKeyboardEvent) => {
+    const next = nudge(position, event.key);
+    if (!next) return;
+    event.preventDefault(); // the page would scroll
+    moveTo(next);
+  };
 
   // Move focus into the popup on open, return it on close.
   useEffect(() => {
@@ -106,13 +160,12 @@ export function SummaryPopup(props: {
     // Layout effects run after the ref is attached.
     const element = ref.current!;
     const observer = new ResizeObserver(() => {
-      const box = element.getBoundingClientRect();
-      setPosition(
-        placePopup(
-          anchor,
-          { width: window.innerWidth, height: window.innerHeight },
-          { width: box.width, height: box.height },
-        ),
+      const { width, height } = element.getBoundingClientRect();
+      const size = { width, height };
+      setPosition((current) =>
+        moved.current
+          ? clampPopup(current, viewportSize(), size)
+          : placePopup(anchor, viewportSize(), size),
       );
     });
     observer.observe(element);
@@ -128,9 +181,29 @@ export function SummaryPopup(props: {
       tabIndex={-1}
       style={position}
     >
-      <div className="header">
+      <div
+        className="header"
+        onPointerDown={startDrag}
+        onPointerMove={drag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        <button
+          type="button"
+          className="move"
+          aria-label="Move summary with the arrow keys"
+          title="Drag, or press the arrow keys"
+          onKeyDown={moveWithKeys}
+        >
+          ⠿
+        </button>
         <h2 id="tldr-title">TL;DR</h2>
-        <button type="button" onClick={onClose} aria-label="Close summary">
+        <button
+          type="button"
+          className="close"
+          onClick={onClose}
+          aria-label="Close summary"
+        >
           ×
         </button>
       </div>
