@@ -6,7 +6,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 
 | ID  | Feature                                        | Milestone | Status  |
 | --- | ---------------------------------------------- | --------- | ------- |
-| F01 | Summarize highlighted text                     | M1        | Planned |
+| F01 | Summarize highlighted text                     | M1        | Partial |
 | F02 | Floating TL;DR button near selection           | M1        | Partial |
 | F03 | Keyboard shortcut                              | M1        | Partial |
 | F04 | In-page summary popup                          | M1        | Partial |
@@ -21,7 +21,7 @@ What the extension does today. A feature appears under **Shipped** only once it 
 | F13 | Local inference optimization and model caching | M3        | Planned |
 | F14 | Multilingual support where validated           | M3        | Partial |
 | F15 | Repeated-summary caching                       | M3        | Partial |
-| F16 | Model quality and performance evaluation       | All       | Planned |
+| F16 | Model quality and performance evaluation       | All       | Partial |
 
 ## Shipped
 
@@ -92,12 +92,12 @@ Entry template, newest last:
 - **Limits:** long articles are summarized in parts (F12), which is slower. The Wikipedia page "Nuclear chain reaction" extracts to 5,376 words. Image captions and "External links" lists are included. Dynamic pages are read as they are at the click.
 - **Verified by:** unit tests on synthetic news and new-Reddit pages (article kept with paragraph breaks; navigation, sidebar, footer and comments dropped; page unchanged; no article gives null). Extraction run on the real Wikipedia page above in jsdom: no navigation or footer text. Real Reddit pages not checked (Reddit refuses scripted fetches). Not yet run in Chrome.
 
-### F08: Short, Key points and Detailed modes (2026-12-10, C-03)
+### F08: One sentence, Short, Key points and Detailed modes (2026-12-10, C-03)
 
-- **Behavior:** the popup has three buttons: Short (3 sentences), Key points (5 bullets) and Detailed (5 sentences), mapped as in D17. Every summary starts in Short. Choosing another mode cancels the running summary and summarizes the same text again in the new mode. The buttons are hidden during model setup and on unsupported devices.
+- **Behavior:** the popup has four buttons: One sentence, Short (3 sentences), Key points (5 bullets) and Detailed (5 sentences), mapped as in D17. A popup opens in the last mode chosen (Short at first). Choosing another mode cancels the running summary and summarizes the same text again in the new mode. The buttons are hidden during model setup and on unsupported devices.
 - **Code:** `src/components/SummaryPopup.tsx` (buttons), `src/lib/ui/show-summary.tsx` (cancel and rerun), `src/lib/ai/chrome-summarizer.ts` (mode mapping, one session per mode).
-- **Limits:** the chosen mode is not remembered between popups (C-05). The first use of each mode creates a new Chrome session, which took 2 to 9 s in the spike. The format setting the owner asked for (bullets, one short sentence) is part of C-05.
-- **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome, so how different the three modes' outputs are is not checked.
+- **Limits:** the first use of each mode creates a new Chrome session, which took 2 to 9 s in the spike.
+- **Verified by:** `pnpm check` and `pnpm build`. Not yet run in Chrome, so how different the modes' outputs are is not checked.
 
 ### F09: Copy and regenerate (2026-12-10, C-04)
 

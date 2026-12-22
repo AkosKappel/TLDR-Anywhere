@@ -2,7 +2,7 @@
 // Nano follows instructions embedded in the text, and its output then reuses
 // the source's own words, so word overlap alone cannot catch it: the check also
 // looks for instruction-like phrases in the source.
-// ponytail: regex and word-prefix heuristics; tune against the evaluation set (A-05).
+// Known limit: regex and word-prefix heuristics; tune against the evaluation set (A-05).
 
 const instructionPatterns = [
   /\b(ignore|disregard|forget)\b[^.\n]{0,40}\b(instructions?|prompts?|rules)\b/i,
@@ -35,7 +35,7 @@ export function checkGrounding(
   if (instructionPatterns.some((pattern) => pattern.test(source))) {
     return 'embedded-instructions';
   }
-  // ponytail: Japanese has no spaces, so word overlap does not work; it gets
+  // Known limit: Japanese has no spaces, so word overlap does not work; it gets
   // only the instruction check. Character n-grams if Japanese needs more.
   if (language === 'ja') return undefined;
   const sourceStems = new Set(contentWords(source).map(stem));

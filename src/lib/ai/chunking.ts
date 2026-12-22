@@ -55,7 +55,7 @@ export async function splitToFit(
   const parts: { text: string; size: number }[] = [];
   for (const unit of await units(text, '', 0, measure, budget)) {
     const last = parts.at(-1);
-    // ponytail: sizes add up per unit; the caller's budget leaves a margin
+    // Known limit: sizes add up per unit; the caller's budget leaves a margin
     // for the separators and for tokens that merge across a join.
     if (last && last.size + unit.size <= budget) {
       last.text += unit.separator + unit.text;

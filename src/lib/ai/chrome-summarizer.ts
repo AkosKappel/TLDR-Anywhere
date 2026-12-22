@@ -78,7 +78,7 @@ function budget(session: NativeSummarizer): number {
 }
 
 function measure(session: NativeSummarizer, text: string): Promise<number> {
-  // ponytail: about 4 characters per English token; 3 errs on the safe side.
+  // Estimate: about 4 characters per English token; 3 errs on the safe side.
   return session.measureInputUsage
     ? session.measureInputUsage(text)
     : Promise.resolve(Math.ceil(text.length / 3));
