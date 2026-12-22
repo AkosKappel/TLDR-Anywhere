@@ -25,14 +25,33 @@ const themeOptions: [Theme, string][] = [
   ['dark', 'Dark'],
 ];
 
+const shortcutsUrl = 'chrome://extensions/shortcuts';
+
+// Undefined while loading, empty when Chrome gave Alt+S to another extension.
+async function getShortcut(): Promise<string> {
+  const commands = await browser.commands.getAll();
+  return (
+    commands.find((command) => command.name === 'summarize-selection')
+      ?.shortcut ?? ''
+  );
+}
+
 function Options() {
   const [preferences, setState] = useState<Preferences>();
   const [saved, setSaved] = useState('');
   const [count, setCount] = useState(0);
+  const [shortcut, setShortcut] = useState<string>();
 
   useEffect(() => {
     void getPreferences().then(setState);
-    void countCached().then(setCount);
+    // Both can change in another tab while this page is open.
+    const refresh = () => {
+      void countCached().then(setCount);
+      void getShortcut().then(setShortcut);
+    };
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
   }, []);
 
   const clear = () =>
@@ -56,10 +75,38 @@ function Options() {
 
   return (
     <main className="max-w-md space-y-6 p-6 text-sm text-zinc-900 dark:text-zinc-100">
-      <label className="block space-y-1">
-        <span className="font-semibold">Summary mode</span>
+      <h1 className="text-lg font-bold">TLDR Anywhere options</h1>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">Keyboard shortcut</h2>
+        <p>
+          {shortcut === '' ? (
+            'No shortcut is set. Another extension may already use Alt+S.'
+          ) : (
+            <>
+              Press <kbd className="font-semibold">{shortcut ?? '…'}</kbd> to
+              summarize the selected text, or the whole article when nothing is
+              selected.
+            </>
+          )}
+        </p>
+        <button
+          type="button"
+          className="rounded border border-zinc-500 px-3 py-1"
+          onClick={() => void browser.tabs.create({ url: shortcutsUrl })}
+        >
+          {shortcut === '' ? 'Set a shortcut' : 'Change shortcut'}
+        </button>
+      </section>
+
+      <div className="space-y-1">
+        <label htmlFor="mode" className="font-semibold">
+          Summary mode
+        </label>
         <select
-          className="block w-full rounded border border-zinc-300 bg-white p-2 dark:border-zinc-700 dark:bg-zinc-900"
+          id="mode"
+          aria-describedby="mode-help"
+          className="block w-full rounded border border-zinc-500 bg-white p-2 dark:bg-zinc-900"
           value={preferences.mode}
           onChange={(event) => {
             const mode = modeOptions.find(([v]) => v === event.target.value);
@@ -72,11 +119,11 @@ function Options() {
             </option>
           ))}
         </select>
-        <span className="block text-zinc-600 dark:text-zinc-400">
+        <p id="mode-help" className="text-zinc-600 dark:text-zinc-400">
           Summaries open in this mode. Choosing a mode in a summary changes it
           too.
-        </span>
-      </label>
+        </p>
+      </div>
 
       <fieldset className="space-y-1">
         <legend className="font-semibold">Theme</legend>
@@ -98,6 +145,7 @@ function Options() {
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
+            aria-describedby="cache-help"
             checked={preferences.cache}
             onChange={(event) => {
               change({ cache: event.target.checked });
@@ -107,14 +155,14 @@ function Options() {
           />
           Remember summaries on this device
         </label>
-        <span className="block text-zinc-600 dark:text-zinc-400">
+        <p id="cache-help" className="text-zinc-600 dark:text-zinc-400">
           Summarizing the same text again then shows the saved summary at once.
           Up to 50 summaries are kept in this browser only. The page text is not
           saved, but summaries can contain private details from it.
-        </span>
+        </p>
         <button
           type="button"
-          className="rounded border border-zinc-300 px-3 py-1 disabled:opacity-50 dark:border-zinc-700"
+          className="rounded border border-zinc-500 px-3 py-1 disabled:opacity-50"
           disabled={count === 0}
           onClick={() => void clear()}
         >

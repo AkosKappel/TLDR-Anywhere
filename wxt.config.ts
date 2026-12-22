@@ -4,7 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   srcDir: 'src',
   manifestVersion: 3,
-  zip: { zipSources: false },
+  // The evaluation page (D25) is for development, not for users.
+  zip: { zipSources: false, exclude: ['eval.html', 'chunks/eval-*.js'] },
   modules: ['@wxt-dev/module-react'],
   manifest: ({ mode }) => ({
     name: 'TLDR Anywhere',

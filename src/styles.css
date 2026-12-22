@@ -1,1 +1,6 @@
 @import 'tailwindcss';
+
+/* Without this the page stays white in dark mode, under light text. */
+:root {
+  color-scheme: light dark;
+}
