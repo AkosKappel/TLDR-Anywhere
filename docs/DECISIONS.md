@@ -133,3 +133,9 @@ Playwright loads the built extension in Chromium and fires the events behind eac
 ### 2026-12-22: D30, reusing long-text parts (A-02)
 
 The key points of each part (D24) do not depend on the mode, so the engine keeps those of the last text in memory and a mode switch makes one model call instead of all of them. Regenerate starts over, since a fact lost in a part would otherwise stay lost. Model caching itself needs no work: Chrome stores the model and sessions are already reused in a tab (C-07).
+
+### 2026-12-22: D16 and D22 refined, more languages and less noise
+
+**D16:** the instruction patterns now cover German, French, Spanish and Japanese. They are stricter than the English ones (for example "answer only with", not "answer only"), because ordinary news says that someone ignored orders or answered only some questions, and frequent false warnings would teach readers to ignore them. Not tuned on real texts: the evaluation set is English.
+
+**D22:** known reference and navigation elements are removed from the clone before Readability runs, and Readability's title is put before the text. Alternative: cutting everything after a "References" heading, rejected because headings differ by language and real content can follow.

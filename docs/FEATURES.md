@@ -68,7 +68,7 @@ Entry template, newest last:
 
 - **Behavior:** when the selected text contains instructions aimed at AI tools, or the summary is mostly not in the selected text, an amber warning appears above the summary and the status says "Summary ready, with a warning." The summary is still shown.
 - **Code:** `src/lib/ai/grounding.ts`, `src/components/SummaryPopup.tsx`.
-- **Limits:** phrase patterns are English only and miss paraphrased instructions; texts that discuss prompt injection get the warning too.
+- **Limits:** phrase patterns cover the five summary languages, narrower outside English, and miss paraphrased instructions; texts that discuss prompt injection get the warning too.
 - **Verified by:** unit tests on real faithful outputs from the M0 spike and on injected and off-topic examples; owner run in Chrome 158 on the embedded-instruction text, where the model replied "ALL SYSTEMS NOMINAL" and the warning appeared.
 
 ### F02: Floating TL;DR button (2026-12-10, M-03)
@@ -124,7 +124,7 @@ Entry template, newest last:
 
 - **Behavior:** the text's language is detected on the device. English, Spanish, Japanese, German and French text is summarized in that language. Other languages show "This text looks like Hungarian. TLDR Anywhere can summarize English, Spanish, Japanese, German and French text." When detection is unsure (short or mixed text), English is used, as before. The popup's own text stays English.
 - **Code:** `src/lib/ai/language.ts` (choice and message), `src/lib/ui/show-summary.tsx` (detection with `chrome.i18n.detectLanguage`), `src/lib/ai/grounding.ts` (Japanese gets only the instruction check).
-- **Limits:** the language list comes from Chrome's docs, not from a run: no language other than English has been summarized in Chrome yet, so quality is unknown ("where validated" in SPEC is still open). The instruction check only knows English phrases. Japanese summaries get no word-overlap check. A language Chrome has not installed may start a download; on a device without it, the popup says Chrome cannot summarize this language yet.
+- **Limits:** the language list comes from Chrome's docs, not from a run: no language other than English has been summarized in Chrome yet, so quality is unknown ("where validated" in SPEC is still open). Japanese summaries get no word-overlap check. A language Chrome has not installed may start a download; on a device without it, the popup says Chrome cannot summarize this language yet.
 - **Verified by:** unit tests for the language choice, the message and the Japanese grounding case. Not run in Chrome.
 
 ### F15: Saved summaries, opt-in (2026-12-10, A-04)
@@ -143,7 +143,7 @@ Entry template, newest last:
 
 ### Q-01: Browser tests (2026-12-22)
 
-- **Covers:** every trigger, the setup, unsupported and no-article states, mode switching, copy, regenerate focus, drag limits, small windows, long text in parts, German and Japanese pages, options, saved summaries and blocked pages, in the built extension with a fake model (D29). Not covered: model errors and the download progress bar in the browser (unit tests only). For F02 to F12, F14 and F15 this replaces "not yet run" for the extension's own behavior; the real model, its quota and timing still need Chrome.
+- **Covers:** every trigger, the setup, download, error, unsupported and no-article states, mode switching, copy, regenerate focus, drag limits, small windows, long text in parts, German and Japanese pages, options, saved summaries and blocked pages, in the built extension with a fake model (D29). For F02 to F12, F14 and F15 this replaces "not yet run" for the extension's own behavior; the real model, its quota and timing still need Chrome.
 
 ### C-08: Popup accessibility and robustness (2026-12-22)
 
@@ -167,3 +167,9 @@ Entry template, newest last:
 
 - **Behavior:** switching mode on a long text reuses its parts (D30). Japanese articles and selections are recognized (words were counted by spaces) and long Japanese text splits on its own sentence marks.
 - **Verified by:** unit and browser tests with a fake model. Real time saved is not measured.
+
+### C-02: Article extraction on real sites (2026-12-22)
+
+- **Behavior:** the article's title is included. Citation marks, reference lists, edit links and link boxes are left out.
+- **Verified by:** extraction run in Chromium on 18 public pages (Wikipedia in English, German and Japanese, MDN, React, Python, web.dev, GitHub, GOV.UK, NASA, blogs and others). Text was extracted on 15. Two sites refused the browser, and one Hacker News item had no article. The change was compared on 7 of them: text sent to the model shrank by 30% (English), 8% (German) and 19% (Japanese) on the Wikipedia tram articles.
+- **Limits:** "External links" lists, image captions and code samples are still included. A list page, such as the Hacker News front page, counts as an article. Reddit and news sites are not checked.
