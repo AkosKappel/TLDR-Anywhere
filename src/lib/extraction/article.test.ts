@@ -53,6 +53,35 @@ describe('extractArticle', () => {
     expect(text).not.toContain('buy a new one');
   });
 
+  it('starts with the title', () => {
+    const doc = redditPage();
+    doc.title = 'Laptop keeps shutting down, overheating?';
+    expect(extractArticle(doc)).toMatch(
+      /^Laptop keeps shutting down, overheating\?\n\n/,
+    );
+  });
+
+  it('separates loose text from the block after it', () => {
+    const text = extractArticle(
+      page(
+        `<main><article><div>July 2023<p>${fixture('news-numbers')}</p></div></article></main>`,
+      ),
+    );
+    expect(text).toMatch(/July 2023\n\n/);
+  });
+
+  it('drops citation marks and reference lists', () => {
+    const text = extractArticle(
+      page(`<main><article>${paragraphs(fixture('news-numbers'))}
+<p>The vote was close.<sup class="reference"><a href="#n1">[1]</a></sup></p>
+<h2>History<span class="mw-editsection">[edit]</span></h2><p>The old network dates from the last century.</p>
+<ol class="references"><li>Lindenford Courier, page 4. Retrieved 2 March.</li></ol></article></main>`),
+    );
+    expect(text).toContain('The vote was close.');
+    expect(text).toContain('The old network dates');
+    expect(text).not.toMatch(/\[1\]|\[edit\]|Retrieved/);
+  });
+
   it('leaves the page unchanged', () => {
     const doc = newsPage();
     const before = doc.documentElement.outerHTML;
