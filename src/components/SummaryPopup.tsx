@@ -190,9 +190,12 @@ export function SummaryPopup(props: {
       onClose();
     };
     // Clicks inside the shadow root reach the page retargeted to its host,
-    // so check the composed path to tell inside from outside.
+    // so look for the host in the path to tell inside from outside. Nothing
+    // below the host is listed there, because the root is closed.
+    const root = ref.current?.getRootNode();
+    const host = root instanceof ShadowRoot ? root.host : ref.current;
     const onPointer = (event: PointerEvent) => {
-      if (ref.current && !event.composedPath().includes(ref.current)) onClose();
+      if (host && !event.composedPath().includes(host)) onClose();
     };
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('pointerdown', onPointer, true);

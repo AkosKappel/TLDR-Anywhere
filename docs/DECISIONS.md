@@ -38,6 +38,7 @@ Every product and technical decision, newest log entry last. IDs are stable; a r
 | D28 | Floating button script holds only the button; summary code on click      | Adopted   | 2026-12-22 |
 | D29 | Browser tests: real extension in Chromium with a fake model              | Adopted   | 2026-12-22 |
 | D30 | Long-text parts are kept in tab memory and reused across modes           | Adopted   | 2026-12-22 |
+| D31 | Closed shadow roots for the popup and the button                         | Adopted   | 2026-12-22 |
 
 ## Log
 
@@ -139,3 +140,7 @@ The key points of each part (D24) do not depend on the mode, so the engine keeps
 **D16:** the instruction patterns now cover German, French, Spanish and Japanese. They are stricter than the English ones (for example "answer only with", not "answer only"), because ordinary news says that someone ignored orders or answered only some questions, and frequent false warnings would teach readers to ignore them. Not tuned on real texts: the evaluation set is English.
 
 **D22:** known reference and navigation elements are removed from the clone before Readability runs, and Readability's title is put before the text. Alternative: cutting everything after a "References" heading, rejected because headings differ by language and real content can follow.
+
+### 2026-12-22: D31, closed shadow roots
+
+The popup and the floating button were in open shadow roots, so a page's own scripts could read a summary and press the buttons. They are closed now (`src/lib/ui/shadow-mode.ts`). A click inside is told from one outside by the host element, since the event path stops there. The test build (`--mode e2e`) keeps them open, because Playwright cannot look into closed ones. A page can still see that the host element exists, cover it or remove it.

@@ -6,6 +6,7 @@ import buttonCss from '@/components/floating-button.css?inline';
 import { hasWords, normalizeText } from '@/lib/extraction/normalize';
 import { summarizeMessage } from '@/lib/messages';
 import { placePopup } from '@/lib/ui/place-popup';
+import { shadowMode } from '@/lib/ui/shadow-mode';
 
 // Shorter selections (a double-clicked word) are not worth a summary.
 const minWords = 8;
@@ -25,6 +26,7 @@ export default defineContentScript({
   async main(ctx) {
     const ui = await createShadowRootUi(ctx, {
       name: 'tldr-anywhere-button',
+      mode: shadowMode,
       position: 'inline',
       anchor: 'body',
       css: buttonCss,

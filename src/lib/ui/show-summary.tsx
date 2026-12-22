@@ -15,6 +15,7 @@ import { checkGrounding } from '@/lib/ai/grounding';
 import { chooseLanguage, unsupportedMessage } from '@/lib/ai/language';
 import type { Summarizer, SummaryMode } from '@/lib/ai/types';
 import type { Box } from '@/lib/ui/place-popup';
+import { shadowMode } from '@/lib/ui/shadow-mode';
 import { getPreferences, setPreferences } from '@/lib/preferences';
 import { cacheKey, getCached, putCached } from '@/lib/summary-cache';
 
@@ -42,6 +43,7 @@ async function openPopup(ctx: ContentScriptContext, anchor: Box) {
   const preferences = await getPreferences();
   const ui = await createShadowRootUi(ctx, {
     name: 'tldr-anywhere-popup',
+    mode: shadowMode,
     position: 'inline',
     anchor: 'body',
     css: popupCss,

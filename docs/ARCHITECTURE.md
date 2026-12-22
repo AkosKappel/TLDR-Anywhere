@@ -14,7 +14,7 @@ src/
     options/             options page: summary mode, theme and saved summaries (F11, F15, D23, D27)
     eval/                unlisted eval.html: runs the evaluation set on the real engine (A-05, D25)
   components/
-    SummaryPopup.tsx     in-page popup (F04), mounted in a WXT shadow root
+    SummaryPopup.tsx     in-page popup (F04), mounted in a closed WXT shadow root (D31)
     summary-popup.css    its plain CSS in px, inlined into the shadow root (D19)
     floating-button.css  plain CSS for the floating TL;DR button
   lib/
