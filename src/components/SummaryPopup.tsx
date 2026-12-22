@@ -11,6 +11,7 @@ import {
 import type { GroundingWarning } from '@/lib/ai/grounding';
 import type { SummaryMode } from '@/lib/ai/types';
 import type { Theme } from '@/lib/preferences';
+import { parseBullets } from '@/lib/ui/bullets';
 import {
   clampPopup,
   nudge,
@@ -29,6 +30,8 @@ export type PopupState =
       status: 'done';
       text: string;
       warning?: GroundingWarning;
+      /** Shown from the saved summaries (F15), not made just now. */
+      saved?: boolean;
       onRegenerate: () => void;
     }
   | { status: 'error'; message: string; onRetry?: () => void };
@@ -49,7 +52,7 @@ const warningText: Record<GroundingWarning, string> = {
   'embedded-instructions':
     'This text contains instructions aimed at AI tools. The summary may follow them instead of summarizing. Check the original text.',
   'unsupported-content':
-    'Parts of this summary are not in the selected text. Check the original text.',
+    'Parts of this summary are not in the original text. Compare them before relying on it.',
 };
 
 const statusText = {
@@ -62,6 +65,37 @@ const statusText = {
   error: 'Could not summarize.',
 };
 
+function describeStatus(state: PopupState, copied: boolean): string {
+  if (copied) return 'Summary copied.';
+  if (state.status === 'loading' && state.part) {
+    return `Long text: summarizing part ${state.part} of ${state.total}…`;
+  }
+  if (state.status === 'done') {
+    const ready = state.saved ? 'Saved summary' : 'Summary ready';
+    return state.warning ? `${ready}, with a warning.` : `${ready}.`;
+  }
+  return statusText[state.status];
+}
+
+function SummaryText({ text, language }: { text: string; language: string }) {
+  const items = parseBullets(text);
+  if (!items) {
+    return (
+      <p className="summary" lang={language}>
+        {text}
+      </p>
+    );
+  }
+  return (
+    <ul className="summary" lang={language}>
+      {items.map((item, index) => (
+        // Items only ever grow at the end, so the index is a stable key.
+        <li key={index}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
 const viewportSize = () => ({
   width: window.innerWidth,
   height: window.innerHeight,
@@ -72,9 +106,11 @@ export function SummaryPopup(props: {
   anchor: Box;
   onClose: () => void;
   theme: Theme;
+  /** Language of the summary; the popup's own text is English. */
+  language: string;
   modes?: ModeSwitch;
 }) {
-  const { state, anchor, onClose, theme, modes } = props;
+  const { state, anchor, onClose, theme, language, modes } = props;
   const ref = useRef<HTMLDivElement>(null);
   const summary = state.status === 'done' ? state.text : '';
   // Remembers which summary the result is for, so a new summary resets it.
@@ -129,18 +165,29 @@ export function SummaryPopup(props: {
     moveTo(next);
   };
 
-  // Move focus into the popup on open, return it on close.
+  // For buttons that disappear when pressed: without this, keyboard and
+  // screen reader users would be sent back to the top of the page.
+  const keepFocus = (action?: () => void) => {
+    ref.current?.focus({ preventScroll: true });
+    action?.();
+  };
+
+  // Move focus into the popup on open, return it on close. The page must not
+  // scroll: the reader may have moved on while the summary was written.
   useEffect(() => {
     const previous = document.activeElement;
-    ref.current?.focus();
+    ref.current?.focus({ preventScroll: true });
     return () => {
-      if (previous instanceof HTMLElement) previous.focus();
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
     };
   }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key !== 'Escape') return;
+      event.stopPropagation(); // the page's own dialog should stay open
+      onClose();
     };
     // Clicks inside the shadow root reach the page retargeted to its host,
     // so check the composed path to tell inside from outside.
@@ -155,11 +202,11 @@ export function SummaryPopup(props: {
     };
   }, [onClose]);
 
-  // Re-place whenever the popup's size changes (loading text to summary).
+  // Re-place whenever the popup or the window changes size.
   useLayoutEffect(() => {
     // Layout effects run after the ref is attached.
     const element = ref.current!;
-    const observer = new ResizeObserver(() => {
+    const place = () => {
       const { width, height } = element.getBoundingClientRect();
       const size = { width, height };
       setPosition((current) =>
@@ -167,9 +214,14 @@ export function SummaryPopup(props: {
           ? clampPopup(current, viewportSize(), size)
           : placePopup(anchor, viewportSize(), size),
       );
-    });
+    };
+    const observer = new ResizeObserver(place);
     observer.observe(element);
-    return () => observer.disconnect();
+    window.addEventListener('resize', place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+    };
   }, [anchor]);
 
   return (
@@ -178,8 +230,12 @@ export function SummaryPopup(props: {
       className={`popup ${theme}`}
       role="dialog"
       aria-labelledby="tldr-title"
+      lang="en"
       tabIndex={-1}
       style={position}
+      // Typing here must not trigger the page's own keyboard shortcuts.
+      onKeyDown={(event) => event.stopPropagation()}
+      onKeyUp={(event) => event.stopPropagation()}
     >
       <div
         className="header"
@@ -223,17 +279,13 @@ export function SummaryPopup(props: {
         </div>
       )}
       <p className="status" role="status">
-        {state.status === 'done' && state.warning
-          ? 'Summary ready, with a warning.'
-          : state.status === 'loading' && state.part
-            ? `Long text: summarizing part ${state.part} of ${state.total}…`
-            : statusText[state.status]}
+        {describeStatus(state, copied === 'copied')}
       </p>
       {state.status === 'done' && state.warning && (
         <p className="warning">{warningText[state.warning]}</p>
       )}
       {(state.status === 'streaming' || state.status === 'done') && (
-        <p className="summary">{state.text}</p>
+        <SummaryText text={state.text} language={language} />
       )}
       {state.status === 'done' && (
         <div className="actions">
@@ -243,7 +295,7 @@ export function SummaryPopup(props: {
           <button
             type="button"
             className="action secondary"
-            onClick={state.onRegenerate}
+            onClick={() => keepFocus(state.onRegenerate)}
           >
             Regenerate
           </button>
@@ -251,7 +303,7 @@ export function SummaryPopup(props: {
       )}
       {copied === 'failed' && (
         <p className="status" role="alert">
-          This page blocks copying. Select the summary and press Ctrl+C.
+          This page blocks copying. Select the summary and copy it yourself.
         </p>
       )}
       {state.status === 'setup' && (
@@ -260,7 +312,11 @@ export function SummaryPopup(props: {
             Summaries run on your device. Chrome needs to download its AI model
             once (about 4 GB).
           </p>
-          <button type="button" className="action" onClick={state.onDownload}>
+          <button
+            type="button"
+            className="action"
+            onClick={() => keepFocus(state.onDownload)}
+          >
             Download model
           </button>
         </>
@@ -279,7 +335,11 @@ export function SummaryPopup(props: {
         <>
           <p className="summary">{state.message}</p>
           {state.onRetry && (
-            <button type="button" className="action" onClick={state.onRetry}>
+            <button
+              type="button"
+              className="action"
+              onClick={() => keepFocus(state.onRetry)}
+            >
               Try again
             </button>
           )}

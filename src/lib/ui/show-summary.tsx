@@ -27,10 +27,19 @@ declare global {
 
 async function openPopup(ctx: ContentScriptContext, anchor: Box) {
   globalThis.tldrClosePopup?.();
-  const preferences = await getPreferences();
   let open = true;
   // Closing the popup cancels the request (and a model download in progress).
   const controller = new AbortController();
+  // Registered before anything is awaited: a second trigger must be able to
+  // replace this popup while it is still opening.
+  let remove: (() => void) | undefined;
+  const close = () => {
+    open = false;
+    controller.abort();
+    remove?.();
+  };
+  globalThis.tldrClosePopup = close;
+  const preferences = await getPreferences();
   const ui = await createShadowRootUi(ctx, {
     name: 'tldr-anywhere-popup',
     position: 'inline',
@@ -43,22 +52,21 @@ async function openPopup(ctx: ContentScriptContext, anchor: Box) {
       root?.unmount();
     },
   });
-  const close = () => ui.remove();
-  globalThis.tldrClosePopup = close;
-  const render = (state: PopupState, modes?: ModeSwitch) => {
-    if (open) {
-      ui.mounted?.render(
-        <SummaryPopup
-          state={state}
-          anchor={anchor}
-          onClose={close}
-          theme={preferences.theme}
-          modes={modes}
-        />,
-      );
-    }
+  remove = () => ui.remove();
+  if (open) ui.mount();
+  const render = (state: PopupState, language = 'en', modes?: ModeSwitch) => {
+    if (!open) return;
+    ui.mounted?.render(
+      <SummaryPopup
+        state={state}
+        anchor={anchor}
+        onClose={close}
+        theme={preferences.theme}
+        language={language}
+        modes={modes}
+      />,
+    );
   };
-  ui.mount();
   return {
     render,
     preferences,
@@ -104,9 +112,12 @@ export async function showSummary(
     mode = next;
     // Remembered for the next popup; failing to save is not worth an error.
     setPreferences({ mode }).catch(() => {});
-    void run();
+    // Before the first run, the availability check below starts the new mode.
+    if (current) void run();
+    else render({ status: 'loading' });
   };
-  const render = (state: PopupState) => popup.render(state, { mode, onChange });
+  const render = (state: PopupState) =>
+    popup.render(state, language, { mode, onChange });
   render({ status: 'loading' });
 
   const engine = (globalThis.tldrEngine ??= createChromeSummarizer());
@@ -121,10 +132,11 @@ export async function showSummary(
       if (!stale()) render(state);
     };
     show({ status: 'loading' });
-    const done = (summary: string) =>
+    const done = (summary: string, fromCache = false) =>
       show({
         status: 'done',
         text: summary,
+        saved: fromCache,
         warning: checkGrounding(text, summary, language),
         onRegenerate: () => void run(true),
       });
@@ -135,7 +147,7 @@ export async function showSummary(
     const saved =
       key && !fresh ? await getCached(key).catch(() => undefined) : undefined;
     if (saved !== undefined) {
-      done(saved);
+      done(saved, true);
       return;
     }
     try {
@@ -174,6 +186,7 @@ export async function showSummary(
   const availability = await engine
     .availability(language)
     .catch(() => 'unavailable' as const);
+  if (!popup.isOpen()) return;
   if (availability === 'unavailable') {
     render({ status: 'unavailable' });
   } else if (availability === 'setup-required') {

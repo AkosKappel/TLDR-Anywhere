@@ -3,13 +3,17 @@
    Colors use light-dark(): color-scheme on .popup picks the theme (F11). */
 .popup {
   color-scheme: light dark;
+  direction: ltr; /* a right-to-left page would flip the popup */
   position: fixed;
   z-index: 2147483647;
   box-sizing: border-box;
   width: 360px;
-  max-height: 60vh;
+  max-width: calc(100vw - 16px);
+  /* At high zoom the window is short in px: use nearly all of it there. */
+  max-height: max(60vh, min(320px, 100vh - 16px));
   overflow: auto;
-  padding: 12px 16px 16px;
+  scroll-padding-top: 48px; /* the sticky header must not cover focus */
+  padding: 0 16px 16px;
   border: 1px solid light-dark(#d4d4d8, #3f3f46);
   border-radius: 8px;
   background: light-dark(#ffffff, #18181b);
@@ -26,10 +30,15 @@
   color-scheme: dark;
 }
 .popup:focus {
-  outline: 2px solid #2563eb;
+  outline: 2px solid light-dark(#2563eb, #60a5fa);
   outline-offset: 2px;
 }
 .header {
+  position: sticky;
+  top: 0;
+  margin: 0 -16px;
+  padding: 12px 16px 4px;
+  background: inherit;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -59,9 +68,14 @@ button:hover {
   background: light-dark(#f4f4f5, #27272a);
 }
 button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid light-dark(#2563eb, #60a5fa);
+  outline-offset: 2px;
+}
+.close {
+  min-width: 28px;
 }
 .move {
+  min-width: 28px;
   margin-left: -6px;
   color: light-dark(#52525b, #a1a1aa);
   font-size: 16px;
@@ -75,6 +89,14 @@ button:focus-visible {
 .summary {
   margin: 8px 0 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere; /* long URLs */
+}
+ul.summary {
+  padding-left: 18px;
+  white-space: normal;
+}
+ul.summary li + li {
+  margin-top: 4px;
 }
 .action {
   margin-top: 12px;
@@ -130,4 +152,13 @@ progress {
   border-color: light-dark(#534ab7, #7f77dd);
   background: #534ab7;
   color: #ffffff;
+}
+/* High contrast mode drops backgrounds, so mark the chosen mode its way. */
+@media (forced-colors: active) {
+  .modes button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
