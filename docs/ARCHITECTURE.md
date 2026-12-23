@@ -27,6 +27,7 @@ src/
     ai/fixtures.ts       evaluation set: 26 synthetic texts with key facts and expected terms (D25)
     eval/score.ts        automatic checks for an evaluation run: term coverage, length, grounding warning
     extraction/          text normalization and word count; article.ts: Readability on a cloned document (D22)
+    ui/selection-anchor.ts  where the selection is on screen, also in text boxes
     ui/place-popup.ts    keeps the popup and button near the selection and inside the viewport
     ui/bullets.ts        turns bullet lines into list items
     ui/show-summary.tsx  runs the engine in the page and drives the popup (D15)
@@ -46,7 +47,7 @@ WXT generates the manifest from `wxt.config.ts` and the files in `src/entrypoint
 
 ## Manifest
 
-- Manifest V3, Chrome desktop.
+- Manifest V3, Chrome desktop 138 or later (the first version with the Summarizer API).
 - Permissions: `activeTab` and `scripting`, to inject the summarize script into the current tab when the user invokes the extension (D18); `contextMenus` for the site toggle in the toolbar icon's menu (D21) and the Summarize item on selected text (F05); `storage` for preferences (D23).
 - Host permissions: none at install. `optional_host_permissions` covers `http` and `https`; the user grants one site at a time (D21). Both content scripts use WXT `registration: 'runtime'` without `matches`, so neither is in the manifest: the background registers `selection.js` for the granted sites.
 - Action: a toolbar icon with no popup. A click summarizes the page's article (F06); its right-click menu hosts the site toggle (D21).

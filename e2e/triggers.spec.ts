@@ -104,6 +104,28 @@ test('floating button appears for a selection and summarizes it', async ({
   await expect(button).toBeHidden();
 });
 
+test('text selected in a text box is summarized next to the box', async ({
+  extension,
+}) => {
+  await extension.open(
+    `<div style="height: 200px"></div><textarea rows="4" cols="60" style="margin-left: 200px">${paragraph}</textarea>`,
+  );
+  await extension.addFloatingButton();
+  const area = extension.page.locator('textarea');
+  await area.click();
+  await extension.page.keyboard.press('ControlOrMeta+A');
+  const button = extension.page.getByRole('button', {
+    name: 'Summarize the selected text',
+  });
+  await expect(button).toBeVisible();
+  const box = (await area.boundingBox())!;
+  const besideBox = { x: box.x, y: box.y + box.height + 8 };
+  expect(await button.boundingBox()).toMatchObject(besideBox);
+  await button.click();
+  await expect(extension.popup).toContainText('Summary ready.');
+  expect(await extension.popup.boundingBox()).toMatchObject(besideBox);
+});
+
 test('permission changes in quick succession register the button once', async ({
   extension,
 }) => {

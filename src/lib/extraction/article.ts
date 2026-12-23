@@ -18,7 +18,8 @@ const noise = [
   '[role="doc-bibliography"]',
   '[role="doc-endnotes"]',
 ].join(', ');
-const blocks = 'p, li, h1, h2, h3, h4, h5, h6, blockquote, pre, td, br';
+const blocks =
+  'p, li, dt, dd, h1, h2, h3, h4, h5, h6, blockquote, pre, figcaption, th, td, br';
 
 /** The article's text, or null when no article can be reliably extracted. */
 export function extractArticle(doc: Document): string | null {

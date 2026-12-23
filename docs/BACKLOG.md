@@ -1,6 +1,6 @@
 # TLDR Anywhere: Backlog
 
-Work queue and progress per milestone. Updated 2026-12-22.
+Work queue and progress per milestone. Updated 2026-12-23.
 
 **Status:** To do | In progress | Done | Blocked | Idea (not committed).
 **Priority:** P0 = MVP (M0/M1) | P1 = core (M2) | P2 = advanced (M3) | P3 = release (M4).
@@ -50,6 +50,7 @@ Next: check the extension in Chrome with the real model (M2 exit criteria): real
 | C-09 | Shortcut falls back to the article, frames, blocked pages, small button script | P1       | Done   | 2026-12-22. D28.                                                                                                                                                                                                                                                              |
 | C-10 | Options page: shortcut, dark mode fix                                          | P1       | Done   | 2026-12-22.                                                                                                                                                                                                                                                                   |
 | Q-01 | Browser tests in CI                                                            | P1       | Done   | 2026-12-22. `pnpm test:e2e` (D29). Passes in CI.                                                                                                                                                                                                                              |
+| Q-02 | Audit: text box placement, extraction, options and cache fixes                 | P1       | Done   | 2026-12-23. Also a minimum Chrome version of 138.                                                                                                                                                                                                                             |
 
 ## M3: Advanced AI and polish
 

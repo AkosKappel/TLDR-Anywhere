@@ -173,3 +173,9 @@ Entry template, newest last:
 - **Behavior:** the article's title is included. Citation marks, reference lists, edit links and link boxes are left out.
 - **Verified by:** extraction run in Chromium on 18 public pages (Wikipedia in English, German and Japanese, MDN, React, Python, web.dev, GitHub, GOV.UK, NASA, blogs and others). Text was extracted on 15. Two sites refused the browser, and one Hacker News item had no article. The change was compared on 7 of them: text sent to the model shrank by 30% (English), 8% (German) and 19% (Japanese) on the Wikipedia tram articles.
 - **Limits:** "External links" lists, image captions and code samples are still included. A list page, such as the Hacker News front page, counts as an article. Reddit and news sites are not checked.
+
+### Q-02: Audit fixes (2026-12-23)
+
+- **Fixed:** for text selected in a text box, the popup and the TL;DR button opened in the top left corner of the window; they now open next to the box. Definition lists, captions and table headers ran together in extracted articles. An open options page kept showing old settings after a mode was chosen in a popup. A summary that finished after "Remember summaries on this device" was turned off was still saved.
+- **Requires:** Chrome 138 or later, the first version with the Summarizer API (`minimum_chrome_version`).
+- **Verified by:** unit and browser tests with a fake model.

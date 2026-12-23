@@ -2,6 +2,7 @@
 // floating button (D18), so it is not in the manifest. Summarizes the current selection.
 import { normalizeText } from '@/lib/extraction/normalize';
 import { showMessage, showSummary } from '@/lib/ui/show-summary';
+import { selectionAnchor } from '@/lib/ui/selection-anchor';
 
 export default defineContentScript({
   registration: 'runtime',
@@ -17,11 +18,6 @@ export default defineContentScript({
       );
       return;
     }
-    const rect = selection.getRangeAt(0).getBoundingClientRect();
-    await showSummary(ctx, text, {
-      top: rect.top,
-      bottom: rect.bottom,
-      left: rect.left,
-    });
+    await showSummary(ctx, text, selectionAnchor(selection));
   },
 });

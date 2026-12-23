@@ -7,6 +7,7 @@ import { hasWords, normalizeText } from '@/lib/extraction/normalize';
 import { summarizeMessage } from '@/lib/messages';
 import { placePopup } from '@/lib/ui/place-popup';
 import { shadowMode } from '@/lib/ui/shadow-mode';
+import { selectionAnchor } from '@/lib/ui/selection-anchor';
 
 // Shorter selections (a double-clicked word) are not worth a summary.
 const minWords = 8;
@@ -71,12 +72,10 @@ export default defineContentScript({
         hide();
         return;
       }
-      const rect = selection.getRangeAt(0).getBoundingClientRect();
-      const anchor = { top: rect.top, bottom: rect.bottom, left: rect.left };
       button.hidden = false;
       const size = button.getBoundingClientRect();
       const { top, left } = placePopup(
-        anchor,
+        selectionAnchor(selection),
         { width: window.innerWidth, height: window.innerHeight },
         { width: size.width, height: size.height },
       );

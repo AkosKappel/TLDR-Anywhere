@@ -1,4 +1,8 @@
+import type { browser } from 'wxt/browser';
 import { expect, paragraph, test, type Extension } from './fixtures';
+
+// The extension API inside the service worker.
+declare const chrome: typeof browser;
 
 const html = `<p id="text">${paragraph}</p>`;
 
@@ -41,4 +45,38 @@ test('saved summaries are opt-in, reused and deletable', async ({
   await expect(
     page.getByRole('button', { name: 'Delete saved summaries (0)' }),
   ).toBeDisabled();
+});
+
+test('an open options page shows a mode chosen in a popup', async ({
+  extension,
+}) => {
+  const { page, worker } = extension;
+  await openOptions(extension);
+  const mode = page.getByLabel('Summary mode');
+  await expect(mode).toHaveValue('short');
+  await worker.evaluate(() =>
+    chrome.storage.local.set({ preferences: { mode: 'detailed' } }),
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(mode).toHaveValue('detailed');
+});
+
+test('a summary is not saved when saving is turned off meanwhile', async ({
+  extension,
+}) => {
+  const { popup, worker } = extension;
+  await worker.evaluate(() =>
+    chrome.storage.local.set({ preferences: { cache: true } }),
+  );
+  await extension.open(html, { delay: 1000 });
+  await extension.select('#text');
+  await extension.trigger('shortcut');
+  await expect.poll(() => extension.calls()).toHaveLength(1);
+  await worker.evaluate(() =>
+    chrome.storage.local.set({ preferences: { cache: false } }),
+  );
+  await expect(popup).toContainText('Summary ready.');
+  expect(
+    await worker.evaluate(() => chrome.storage.local.get('summaries')),
+  ).toEqual({});
 });

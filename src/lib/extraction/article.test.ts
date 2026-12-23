@@ -70,6 +70,18 @@ describe('extractArticle', () => {
     expect(text).toMatch(/July 2023\n\n/);
   });
 
+  it('keeps list terms, captions and table cells apart', () => {
+    const text = extractArticle(
+      page(`<main><article>${paragraphs(fixture('news-numbers'))}
+<dl><dt>Zone A</dt><dd>City centre</dd></dl>
+<figure><img src="map.png"><figcaption>New map</figcaption></figure>
+<table><tr><th>Route</th><th>Minutes</th></tr><tr><td>4</td><td>10</td></tr></table></article></main>`),
+    );
+    expect(text).toContain(
+      'Zone A\n\nCity centre\n\nNew map\n\nRoute\n\nMinutes',
+    );
+  });
+
   it('drops citation marks and reference lists', () => {
     const text = extractArticle(
       page(`<main><article>${paragraphs(fixture('news-numbers'))}

@@ -10,6 +10,8 @@ export default defineConfig({
   manifest: ({ mode }) => ({
     name: 'TLDR Anywhere',
     description: 'Summarize anything, anywhere.',
+    // The first stable version with the Summarizer API.
+    minimum_chrome_version: '138',
     // activeTab + scripting: inject into the current tab only when the user
     // invokes the extension, no host permissions at install (D18).
     // The floating button runs only on sites the user allows, one at a time,

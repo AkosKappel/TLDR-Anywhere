@@ -168,7 +168,11 @@ export async function showSummary(
           onPart: (part, total) => show({ status: 'loading', part, total }),
         },
       );
-      if (key) putCached(key, result.text).catch(() => {});
+      // Read again: turning the setting off deletes the saved summaries, and
+      // an open popup must not add one afterwards.
+      if (key && (await getPreferences().catch(() => undefined))?.cache) {
+        putCached(key, result.text).catch(() => {});
+      }
       done(result.text);
     } catch (error) {
       if (stale()) return;

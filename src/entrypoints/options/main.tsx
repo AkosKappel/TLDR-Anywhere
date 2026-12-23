@@ -43,9 +43,9 @@ function Options() {
   const [shortcut, setShortcut] = useState<string>();
 
   useEffect(() => {
-    void getPreferences().then(setState);
-    // Both can change in another tab while this page is open.
+    // All can change in another tab while this page is open.
     const refresh = () => {
+      void getPreferences().then(setState);
       void countCached().then(setCount);
       void getShortcut().then(setShortcut);
     };
