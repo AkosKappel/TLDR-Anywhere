@@ -28,7 +28,8 @@ const targets: Record<SummaryMode, [number, number]> = {
 const normalize = (text: string) =>
   text.toLowerCase().replaceAll(/(\d),(?=\d{3}\b)/g, '$1');
 
-const escape = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (text: string) =>
+  text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // A term matches at a word start, so "overheat" matches "overheating". Terms
 // ending in a digit match whole numbers only, so "9" does not match "90".
@@ -36,7 +37,7 @@ function contains(summary: string, term: string): boolean {
   return term.split('|').some((option) => {
     const end = /\d$/.test(option) ? '(?![\\p{N}]|[.,]\\d)' : '';
     return new RegExp(
-      `(?<![\\p{L}\\p{N}])${escape(normalize(option))}${end}`,
+      `(?<![\\p{L}\\p{N}])${escapeRegExp(normalize(option))}${end}`,
       'u',
     ).test(summary);
   });
