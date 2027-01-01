@@ -80,3 +80,24 @@ test('a summary is not saved when saving is turned off meanwhile', async ({
     await worker.evaluate(() => chrome.storage.local.get('summaries')),
   ).toEqual({});
 });
+
+test('a private window saves neither the summary nor the chosen mode', async ({
+  extension,
+}) => {
+  const { popup, worker } = extension;
+  const preferences = { cache: true, mode: 'short', theme: 'system' };
+  await worker.evaluate(
+    (saved) => chrome.storage.local.set({ preferences: saved }),
+    preferences,
+  );
+  await extension.open(html);
+  await extension.makePrivate();
+  await extension.select('#text');
+  await extension.trigger('shortcut');
+  await expect(popup).toContainText('Summary ready.');
+  await popup.getByRole('button', { name: 'Key points' }).click();
+  await expect(popup).toContainText('(key-points medium)');
+  expect(await worker.evaluate(() => chrome.storage.local.get())).toEqual({
+    preferences,
+  });
+});

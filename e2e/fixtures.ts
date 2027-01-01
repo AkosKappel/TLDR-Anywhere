@@ -145,6 +145,24 @@ export class Extension {
     }, model);
   }
 
+  /**
+   * Makes the page look like one in a private window. The test browser cannot
+   * allow an extension there.
+   */
+  async makePrivate() {
+    await this.worker.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ active: true });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab!.id! },
+        func: () => {
+          Object.defineProperty(chrome.extension, 'inIncognitoContext', {
+            value: true,
+          });
+        },
+      });
+    });
+  }
+
   /** Selects the contents of the first element that matches. */
   async select(selector: string) {
     await this.page.evaluate((query) => {

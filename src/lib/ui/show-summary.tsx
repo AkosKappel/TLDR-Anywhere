@@ -107,13 +107,15 @@ export async function showSummary(
   }
   const { language } = choice;
   let mode = popup.preferences.mode;
+  // A private window leaves nothing on disk: no summary and no chosen mode.
+  const isPrivate = browser.extension.inIncognitoContext;
   // Switching mode cancels the running summary and starts a new one.
   let current: AbortController | undefined;
   const onChange = (next: SummaryMode) => {
     if (next === mode) return;
     mode = next;
     // Remembered for the next popup; failing to save is not worth an error.
-    setPreferences({ mode }).catch(() => {});
+    if (!isPrivate) setPreferences({ mode }).catch(() => {});
     // Before the first run, the availability check below starts the new mode.
     if (current) void run();
     else render({ status: 'loading' });
@@ -143,9 +145,10 @@ export async function showSummary(
         onRegenerate: () => void run(true),
       });
     // A cache failure only means summarizing again.
-    const key = popup.preferences.cache
-      ? await cacheKey(text, mode, language).catch(() => undefined)
-      : undefined;
+    const key =
+      popup.preferences.cache && !isPrivate
+        ? await cacheKey(text, mode, language).catch(() => undefined)
+        : undefined;
     const saved =
       key && !fresh ? await getCached(key).catch(() => undefined) : undefined;
     if (saved !== undefined) {

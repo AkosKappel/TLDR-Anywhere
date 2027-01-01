@@ -131,7 +131,7 @@ Entry template, newest last:
 
 - **Behavior:** on the options page, "Remember summaries on this device" (off by default). When on, summarizing the same text in the same mode again shows the saved summary at once; Regenerate makes a new one and saves it instead. Up to 50 summaries, newest kept. "Delete saved summaries (n)" deletes them all, and so does turning the setting off.
 - **Code:** `src/lib/summary-cache.ts`, `src/lib/ui/show-summary.tsx`, `src/entrypoints/options/main.tsx` (D27).
-- **Limits:** not available on `http://` pages (no `crypto.subtle`). A changed mode mapping still shows older saved summaries until they are deleted or regenerated.
+- **Limits:** not used in private windows, where the chosen mode is not saved either. Not available on `http://` pages (no `crypto.subtle`). A changed mode mapping still shows older saved summaries until they are deleted or regenerated.
 - **Verified by:** unit tests with WXT's fake storage (hashed keys, no source text in storage, replace, the 50-entry limit, delete, malformed data) and preference parsing. Not run in Chrome.
 
 ### C-06: Movable summary panel (2026-12-22)
