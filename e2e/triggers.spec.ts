@@ -1,4 +1,4 @@
-import { articleHtml, expect, paragraph, test } from './fixtures';
+import { articleHtml, expect, paragraph, site, test } from './fixtures';
 
 const html = `<p id="text">${paragraph}</p>`;
 
@@ -23,6 +23,19 @@ test('toolbar icon says when there is no article', async ({ extension }) => {
   await extension.open('<p>Hello.</p>');
   await extension.trigger('toolbar');
   await expect(extension.popup).toContainText('No article found');
+});
+
+test('an http page is named as the reason there is no summary', async ({
+  extension,
+}) => {
+  const { page } = extension;
+  const url = site.replace('https:', 'http:');
+  await page.route(`${url}**`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: articleHtml }),
+  );
+  await page.goto(url);
+  await extension.trigger('toolbar');
+  await expect(extension.popup).toContainText('only on secure (https) pages');
 });
 
 test('long article is summarized in parts once, for every mode', async ({

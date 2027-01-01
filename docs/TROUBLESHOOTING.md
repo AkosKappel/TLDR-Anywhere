@@ -26,7 +26,7 @@ Each Playwright version needs its own Chromium build. Run `pnpm exec playwright 
 
 ### `Summarizer` is undefined or `availability()` returns `unavailable`
 
-The Summarizer API needs desktop Chrome on Windows 10/11, macOS 13+, Linux or ChromeOS Chromebook Plus, at least 22 GB free on the profile's disk, and either a GPU with more than 4 GB VRAM or 16 GB RAM with 4 CPU cores. It is only exposed in window contexts (extension pages, documents), not in workers or the service worker. `chrome://on-device-internals` shows the model state.
+The Summarizer API needs desktop Chrome on Windows 10/11, macOS 13+, Linux or ChromeOS Chromebook Plus, at least 22 GB free on the profile's disk, and either a GPU with more than 4 GB VRAM or 16 GB RAM with 4 CPU cores. It is only exposed in window contexts (extension pages, documents), not in workers or the service worker, and only on secure pages: on `http://` pages it is missing and the popup says so. `chrome://on-device-internals` shows the model state.
 
 ### `Summarizer.create()` rejects while the model is downloadable
 

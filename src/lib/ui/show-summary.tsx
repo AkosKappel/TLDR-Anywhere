@@ -197,7 +197,14 @@ export async function showSummary(
     .availability(language)
     .catch(() => 'unavailable' as const);
   if (!popup.isOpen()) return;
-  if (availability === 'unavailable') {
+  if (availability === 'unavailable' && !window.isSecureContext) {
+    // Chrome hides the API from http pages; the device itself may be fine.
+    popup.render({
+      status: 'error',
+      message:
+        'Chrome offers its on-device AI only on secure (https) pages, and this page is not one. Try the https version of the page.',
+    });
+  } else if (availability === 'unavailable') {
     render({ status: 'unavailable' });
   } else if (availability === 'setup-required') {
     // Starting the download needs a user gesture: the button click.

@@ -27,7 +27,7 @@ export default defineConfig({
       },
     },
     // Browser tests cannot make the real click that grants activeTab.
-    ...(mode === 'e2e' && { host_permissions: ['https://tldr.test/*'] }),
+    ...(mode === 'e2e' && { host_permissions: ['*://tldr.test/*'] }),
   }),
   vite: () => ({ plugins: [tailwindcss()] }),
 });
