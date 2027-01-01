@@ -148,7 +148,10 @@ export function createChromeSummarizer(): Summarizer {
       }
     } catch (error) {
       // A failed session may be unusable; the next request creates a new one.
-      if (!signal?.aborted) sessions.delete(key);
+      if (!signal?.aborted) {
+        sessions.delete(key);
+        session.destroy();
+      }
       throw error;
     }
     return result;

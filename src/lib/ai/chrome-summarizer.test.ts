@@ -27,7 +27,7 @@ function stubApi(state = 'available') {
     >(async () => session),
   };
   vi.stubGlobal('Summarizer', api);
-  return { api, summarize };
+  return { api, summarize, destroy: session.destroy };
 }
 
 // Quota in words: 10, so 9 with the margin.
@@ -192,7 +192,7 @@ describe('createChromeSummarizer', () => {
   });
 
   it('creates a new session after summarizing fails', async () => {
-    const { api, summarize } = stubApi();
+    const { api, summarize, destroy } = stubApi();
     summarize.mockImplementationOnce(() => {
       throw new DOMException('destroyed', 'InvalidStateError');
     });
@@ -200,6 +200,7 @@ describe('createChromeSummarizer', () => {
     await expect(
       engine.summarize({ text: 'a', mode: 'short' }),
     ).rejects.toThrow('destroyed');
+    expect(destroy).toHaveBeenCalledTimes(1);
     await engine.summarize({ text: 'a', mode: 'short' });
     expect(api.create).toHaveBeenCalledTimes(2);
   });

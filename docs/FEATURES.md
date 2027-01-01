@@ -179,3 +179,8 @@ Entry template, newest last:
 - **Fixed:** for text selected in a text box, the popup and the TL;DR button opened in the top left corner of the window; they now open next to the box. Definition lists, captions and table headers ran together in extracted articles. An open options page kept showing old settings after a mode was chosen in a popup. A summary that finished after "Remember summaries on this device" was turned off was still saved.
 - **Requires:** Chrome 138 or later, the first version with the Summarizer API (`minimum_chrome_version`).
 - **Verified by:** unit and browser tests with a fake model.
+
+### Q-03: Audit fixes (2027-01-01)
+
+- **Fixed:** a private window saved summaries (with "Remember summaries on this device" on) and the chosen mode. On an `http://` page, where Chrome does not offer its AI, the popup blamed the device. An AI session that failed was replaced but never closed.
+- **Verified by:** unit and browser tests with a fake model. The private window is simulated, because the test browser cannot allow an extension there.
